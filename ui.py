@@ -67,7 +67,14 @@ LOG_UI = """<div class="panel"><h2>Sign In</h2><form method="post">
 DASH_UI = """<div class="top"><div><h2 style="margin:0">{{ u.biz }}</h2><small style="color:#64748b">{{ u.pay_info }} • Overdue after {{ u.grace_days }}d</small></div>
 <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">{% if u.email == 'fnorvine@gmail.com' %}<a class="btn-sm" style="background:#fef3c7;color:#92400e" href="/admin?key=emolga2026">Admin</a>{% endif %}<a class="btn-sm" href="/history">Past Months</a><a class="btn-sm btn-blue" href="/export/all">All Report</a><a class="btn-sm" href="/logout">Logout</a></div></div>
 <details class="panel"><summary style="font-weight:700;font-size:13px;cursor:pointer">Business Settings, Password & Monthly Reset</summary>
-<form method="post" action="/settings" style="margin-top:10px"><div class="grid2">
+<form method="post" action="/settings" style="margin-top:10px">
+<select onchange="if(this.value){var p=this.value.split('|');var f=this.form;f.id_lbl.value=p[0];f.c1_lbl.value=p[1];f.c2_lbl.value=p[2];}" style="width:100%;padding:8px;margin-bottom:8px;border-radius:8px;border:1px solid #cbd5e1;font-size:13px;background:#f8fafc">
+  <option value="">⚡ Switch Business Niche Preset...</option>
+  <option value="House / Unit No|Rent|Water / Garbage">🏠 Landlord / Rentals (Rent & Water)</option>
+  <option value="Phone / Customer|Goods / Items|Delivery / Balance">🛒 Duka / Retail Credit (Goods & Delivery)</option>
+  <option value="Invoice / Job No|Service Fee|Materials / Extra">💼 Freelancer / Agency (Service & Materials)</option>
+  <option value="Student / Member ID|Tuition / Fee|Books / Uniform">🎓 School / Gym / Chama (Fees & Extras)</option>
+</select><div class="grid2">
 <input name="biz" value="{{ u.biz }}" placeholder="Business Name"><input name="pay_info" value="{{ u.pay_info }}" placeholder="Where Payment Is Made">
 <input name="id_lbl" value="{{ u.id_lbl }}" placeholder="ID Label"><input name="grace_days" type="number" value="{{ u.grace_days }}" placeholder="Grace Days">
 <input name="c1_lbl" value="{{ u.c1_lbl }}" placeholder="Charge 1"><input name="c2_lbl" value="{{ u.c2_lbl }}" placeholder="Charge 2"></div>
