@@ -67,10 +67,13 @@ def register():
             session.permanent, session["uid"] = True, c.execute("SELECT id FROM users WHERE email=?", (em,)).fetchone()["id"]
             return redirect(url_for("home"))
         except Exception as e:
-            if "unique" in str(e).lower() or "duplicate" in str(e).lower() or "integrity" in str(e).lower():
+            try: c.rollback()
+            except Exception: pass
+            err = str(e).lower()
+            if "unique" in err or "duplicate" in err or "integrity" in err:
                 flash("Email already exists. Please Sign In instead.")
             else:
-                raise e
+                flash(f"Registration error: {e}")
     opts = "".join(f'<option value="{k}">{v["label"]}</option>' for k, v in NICHES.items())
     return render_template_string(PAGE, content=REG_UI.format(opts=opts))
 
