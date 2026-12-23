@@ -58,7 +58,7 @@ LOG_UI = """<div class="panel"><h2>Sign In</h2><form method="post">
 <button class="btn-dark">Log In</button></form><p><a href="/register">Create Business Account</a></p></div>"""
 
 DASH_UI = """<div class="top"><div><h2 style="margin:0">{{ u.biz }}</h2><small style="color:#64748b">{{ u.pay_info }} • Overdue after {{ u.grace_days }}d</small></div>
-<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">{% if u.id == 1 %}<a class="btn-sm" style="background:#fef3c7;color:#92400e" href="/admin?key=emolga2026">Admin</a>{% endif %}<a class="btn-sm" href="/history">Past Months</a><a class="btn-sm btn-blue" href="/export/all">All Report</a><a class="btn-sm" href="/logout">Logout</a></div></div>
+<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">{% if u.email == 'fnorvine@gmail.com' %}<a class="btn-sm" style="background:#fef3c7;color:#92400e" href="/admin?key=emolga2026">Admin</a>{% endif %}<a class="btn-sm" href="/history">Past Months</a><a class="btn-sm btn-blue" href="/export/all">All Report</a><a class="btn-sm" href="/logout">Logout</a></div></div>
 <details class="panel"><summary style="font-weight:700;font-size:13px;cursor:pointer">Business Settings, Password & Monthly Reset</summary>
 <form method="post" action="/settings" style="margin-top:10px"><div class="grid2">
 <input name="biz" value="{{ u.biz }}" placeholder="Business Name"><input name="pay_info" value="{{ u.pay_info }}" placeholder="Where Payment Is Made">
