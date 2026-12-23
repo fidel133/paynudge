@@ -96,7 +96,6 @@ DASH_UI = """<div class="top"><div><h2 style="margin:0">{{ u.biz }}</h2><small s
 <div><a class="wa-btn" href="/wa/{{ r.id }}">WhatsApp</a>
 <form method="post" action="/pay/{{ r.id }}"><input class="mini-in" name="amt" type="number" step="1" placeholder="Amt (blank=full)">
 <input class="mini-in" name="ref" placeholder="M-Pesa Code"><button class="btn-dark" style="margin:0;padding:7px;font-size:12px">Record Pay</button></form>
-<form method="post" action="/bill/{{ r.id }}" style="display:flex;gap:4px;margin-top:5px"><input class="mini-in" name="extra" type="number" step="1" placeholder="+ Add {{ u.c1_lbl }} (blank=1mo)" style="margin:0"><button class="btn-sm" style="background:#e0e7ff;color:#3730a3;white-space:nowrap">+ Bill</button></form>
 <div class="links">{% if r.paid > 0 %}<a href="/rcpt/{{ r.id }}" style="color:#16a34a">Receipt</a>{% endif %}<a href="/edit/{{ r.id }}" style="color:#4f46e5">Edit</a><a href="/export/{{ r.id }}" style="color:#0284c7">Statement</a><a href="/del/{{ r.id }}" style="color:#dc2626">Delete</a></div></div></div>
 {% else %}<div class="panel" style="grid-column:1/-1">No records found.</div>{% endfor %}</div>"""
 
