@@ -1,4 +1,4 @@
-PAGE = """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>PayNudge — Overdue Balance Tracker & 1-Click WhatsApp Reminders</title><meta name="description" content="Track unpaid rent, credit sales, and client invoices with a 3-day grace period and instant WhatsApp payment reminders & PNG receipts.">
+PAGE = """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>PayNudge Kenya — Overdue Rent & Credit Balance WhatsApp Tracker</title><meta property="og:title" content="PayNudge Kenya — Overdue Balance & 3-Day Grace WhatsApp Tracker"><meta property="og:description" content="Track unpaid rent, credit sales, and client invoices in Kenya with a 3-day grace period and 1-click WhatsApp reminders & PNG receipts."><meta name="description" content="Track unpaid rent, credit sales, and client invoices with a 3-day grace period and instant WhatsApp payment reminders & PNG receipts.">
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;background:#eef2f6;margin:0;padding:12px;color:#0f172a}
 .app{max-width:540px;margin:auto}
@@ -142,7 +142,7 @@ HIST_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Archived P
 
 LAND_UI = """<div class="panel" style="text-align:center;padding:24px 16px">
   <span class="unit-tag" style="background:#16a34a">FREE 30-DAY TRIAL</span>
-  <h1 style="margin:12px 0 8px;font-size:24px">Stop Chasing Late Payments Manually</h1>
+  <h1 style="margin:12px 0 8px;font-size:24px">PayNudge Kenya: Stop Chasing Late Payments Manually</h1>
   <p style="color:#475569;font-size:14px;line-height:1.5">PayNudge tracks unpaid rent, credit sales, and invoices, applies an automatic <b>3-day grace period</b>, and sends itemized <b>WhatsApp reminders & PNG receipts</b> in 1 tap.</p>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
     <a href="/register" class="btn-dark" style="margin:0;text-decoration:none">Start Free (30 Days)</a>
