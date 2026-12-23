@@ -270,7 +270,7 @@ def subscribe():
     admin_ph = os.environ.get("ADMIN_PHONE", "254733500407").strip()
     c = db()
     u = c.execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone()
-    owner = u.get("owner_name") or "-"
+    owner = dict(u).get("owner_name") or "-"
     msg = (
         f"Hello! I have paid KES 3,500 to renew my PayNudge account for 30 days.\n"
         f"• Name: {owner}\n"
@@ -278,7 +278,7 @@ def subscribe():
         f"• Email: {u['email']}\n"
         f"• M-Pesa Code: "
     )
-    return redirect("https://https://whatsapp.com/send?" + urlencode({"phone": admin_ph, "text": msg}))
+    return redirect("whatsapp://send?" + urlencode({"phone": admin_ph, "text": msg}))
 
 @app.route("/paystack/verify")
 @guard
