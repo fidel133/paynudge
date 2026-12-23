@@ -74,7 +74,7 @@ DASH_UI = """<div class="top"><div><h2 style="margin:0">{{ u.biz }}</h2><small s
 <div class="panel"><form method="post"><div class="grid2">
 <input name="unit_id" placeholder="{{ u.id_lbl }}"><input name="name" placeholder="Client / Tenant Name" required>
 <input name="phone" placeholder="WhatsApp (07... or 254)" required><input name="due" type="date" required>
-<input name="c1" type="number" step="1" placeholder="{{ u.c1_lbl }} (KES)" required><input name="c2" type="number" step="1" placeholder="{{ u.c2_lbl }} (0)" value="0"></div>
+<input name="c1" type="number" step="1" placeholder="{{ u.c1_lbl }} (KES)" required><input name="c2" type="number" step="1" placeholder="{{ u.c2_lbl }} (KES)"></div>
 <button class="btn-dark">+ Add Record</button></form></div>
 <form method="get"><input name="tab" type="hidden" value="{{ tab }}"><input name="q" value="{{ q }}" placeholder="Search by name, {{ u.id_lbl }} or M-Pesa code..."></form>
 <div class="tabs">{% for k, lbl in [('all','All'),('overdue','Overdue'),('unpaid','Unpaid'),('paid','Paid')] %}
