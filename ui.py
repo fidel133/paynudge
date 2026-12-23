@@ -88,7 +88,7 @@ DASH_UI = """<div class="top"><div><h2 style="margin:0">{{ u.biz }}</h2><small s
 <a class="tab {{ 'on' if tab==k else '' }}" href="/?tab={{ k }}&q={{ q }}">{{ lbl }}</a>{% endfor %}</div>
 <div class="cards-grid">{% for r in recs %}<div class="rec"><div><div><span class="unit-tag">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b></div>
 <div style="font-size:12px;color:#475569;margin:4px 0">{{ u.c1_lbl }}: <b>{{ "{:,.0f}".format(r.c1) }}</b> + {{ u.c2_lbl }}: <b>{{ "{:,.0f}".format(r.c2) }}</b> • Paid: <span style="color:#16a34a">{{ "{:,.0f}".format(r.paid) }}</span></div>
-<div style="font-size:13px">Balance: <b>KES {{ "{:,.0f}".format(r.bal) }}</b> <small>Due {{ r.due }}</small></div>
+<div style="font-size:13px">{% if r.overpaid > 0 %}<span style="color:#15803d">Overpaid by: <b>KES {{ "{:,.0f}".format(r.overpaid) }}</b></span>{% else %}Balance: <b>KES {{ "{:,.0f}".format(r.bal) }}</b>{% endif %} <small>({{ r.cycles }} mo • Due {{ r.due }})</small></div>
 {% if r.mpesa_ref %}<div style="font-size:11px;color:#0284c7">Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
 {% if r.months %}<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">{% for m in r.months %}<span style="background:{{ m.bg }};color:{{ m.fg }};padding:2px 6px;border-radius:5px;font-size:10px;font-weight:800">{{ m.lbl }}: {{ m.st }}</span>{% endfor %}</div>{% endif %}
 <span class="pill" style="background:{{ r.pill_bg }};color:{{ r.pill_fg }}">{{ r.badge }}</span>

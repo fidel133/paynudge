@@ -37,12 +37,9 @@ def db():
     if "db" not in g:
         if DATABASE_URL:
             try:
-                if _PG_SHARED is None:
-                    _PG_SHARED = PgConn(DATABASE_URL)
-                else:
-                    _PG_SHARED.execute("SELECT 1")
-            except Exception:
-                _PG_SHARED = PgConn(DATABASE_URL)
+                if _PG_SHARED is None: _PG_SHARED = PgConn(DATABASE_URL)
+                else: _PG_SHARED.execute("SELECT 1")
+            except Exception: _PG_SHARED = PgConn(DATABASE_URL)
             g.db = _PG_SHARED
         else:
             g.db = sqlite3.connect(DB_FILE)
@@ -50,19 +47,16 @@ def db():
     return g.db
 
 def setup_db():
-    c = db() if False else (PgConn(DATABASE_URL) if DATABASE_URL else sqlite3.connect(DB_FILE))
+    c = PgConn(DATABASE_URL) if DATABASE_URL else sqlite3.connect(DB_FILE)
     if DATABASE_URL:
         c.execute("CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY, biz TEXT NOT NULL, owner_name TEXT DEFAULT '', pay_info TEXT DEFAULT '', id_lbl TEXT DEFAULT 'House / Unit', grace_days INTEGER DEFAULT 3, c1_lbl TEXT DEFAULT 'Rent', c2_lbl TEXT DEFAULT 'Water Bill', email TEXT UNIQUE NOT NULL, pw_hash TEXT NOT NULL, plan TEXT DEFAULT 'trial', expires_at TEXT DEFAULT '')")
         c.execute("CREATE TABLE IF NOT EXISTS records (id SERIAL PRIMARY KEY, uid INTEGER NOT NULL, unit_id TEXT, name TEXT NOT NULL, phone TEXT NOT NULL, c1 REAL DEFAULT 0, c2 REAL DEFAULT 0, paid REAL DEFAULT 0, due TEXT NOT NULL, mpesa_ref TEXT DEFAULT '', paid_date TEXT DEFAULT '', reminded_at TEXT DEFAULT '')")
         c.execute("CREATE TABLE IF NOT EXISTS history (id SERIAL PRIMARY KEY, uid INTEGER NOT NULL, period TEXT NOT NULL, unit_id TEXT, name TEXT NOT NULL, c1 REAL, c2 REAL, paid REAL, bal REAL, due TEXT, mpesa_ref TEXT, st TEXT)")
-        c.execute("CREATE INDEX IF NOT EXISTS idx_rec_uid ON records(uid)")
-        c.execute("CREATE INDEX IF NOT EXISTS idx_hist_uid ON history(uid)")
     else:
         c.executescript("""
             CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, biz TEXT NOT NULL, owner_name TEXT DEFAULT '', pay_info TEXT DEFAULT '', id_lbl TEXT DEFAULT 'House / Unit', grace_days INTEGER DEFAULT 3, c1_lbl TEXT DEFAULT 'Rent', c2_lbl TEXT DEFAULT 'Water Bill', email TEXT UNIQUE NOT NULL, pw_hash TEXT NOT NULL, plan TEXT DEFAULT 'trial', expires_at TEXT DEFAULT '');
             CREATE TABLE IF NOT EXISTS records (id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, unit_id TEXT, name TEXT NOT NULL, phone TEXT NOT NULL, c1 REAL DEFAULT 0, c2 REAL DEFAULT 0, paid REAL DEFAULT 0, due TEXT NOT NULL, mpesa_ref TEXT DEFAULT '', paid_date TEXT DEFAULT '', reminded_at TEXT DEFAULT '');
             CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, period TEXT NOT NULL, unit_id TEXT, name TEXT NOT NULL, c1 REAL, c2 REAL, paid REAL, bal REAL, due TEXT, mpesa_ref TEXT, st TEXT);
-            CREATE INDEX IF NOT EXISTS idx_rec_uid ON records(uid);
         """)
         c.commit(); c.close()
 
@@ -75,17 +69,33 @@ def next_month_iso(iso_str):
     last_day = [31, 29 if (y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]
     return f"{y:04d}-{m:02d}-{min(d, last_day):02d}"
 
+def elapsed_cycles(due, today):
+    months = (today.year - due.year) * 12 + (today.month - due.month)
+    if today.day >= due.day:
+        months += 1
+    return max(1, months)
+
 def enrich(r, u):
     due = date.fromisoformat(r["due"])
     cutoff = due + timedelta(days=int(u["grace_days"]))
     today = date.today()
-    tot = float(r["c1"]) + float(r["c2"])
-    bal = tot - float(r["paid"])
-    if bal <= 0: st, badge, pill_bg, pill_fg = "PAID", "PAID", "#dcfce7", "#15803d"
-    elif today > cutoff: st, badge, pill_bg, pill_fg = "OVERDUE", f"OVERDUE {(today - cutoff).days}D", "#fee2e2", "#b91c1c"
-    elif today > due: st, badge, pill_bg, pill_fg = "UNPAID", f"GRACE ({(cutoff - today).days}D LEFT)", "#fef3c7", "#b45309"
-    else: st, badge, pill_bg, pill_fg = "UNPAID", f"DUE IN {(due - today).days} DAYS", "#dbeafe", "#1d4ed8"
-    return {**dict(r), "tot": tot, "bal": bal, "st": st, "badge": badge, "pill_bg": pill_bg, "pill_fg": pill_fg}
+    rate = float(r["c1"]) + float(r["c2"])
+    cycles = elapsed_cycles(due, today)
+    tot = rate * cycles
+    paid = float(r["paid"])
+    bal = tot - paid
+    overpaid = abs(bal) if bal < -0.01 else 0
+    if overpaid > 0:
+        st, badge, pill_bg, pill_fg = "PAID", f"OVERPAID +KES {overpaid:,.0f}", "#dcfce7", "#15803d"
+    elif bal <= 0.01:
+        st, badge, pill_bg, pill_fg = "PAID", "PAID", "#dcfce7", "#15803d"
+    elif today > cutoff:
+        st, badge, pill_bg, pill_fg = "OVERDUE", f"OVERDUE {(today - cutoff).days}D ({cycles} MO)", "#fee2e2", "#b91c1c"
+    elif today > due:
+        st, badge, pill_bg, pill_fg = "UNPAID", f"GRACE ({(cutoff - today).days}D LEFT)", "#fef3c7", "#b45309"
+    else:
+        st, badge, pill_bg, pill_fg = "UNPAID", f"DUE IN {(due - today).days} DAYS", "#dbeafe", "#1d4ed8"
+    return {**dict(r), "tot": tot, "bal": bal, "overpaid": overpaid, "cycles": cycles, "st": st, "badge": badge, "pill_bg": pill_bg, "pill_fg": pill_fg}
 
 def month_ledger(r, u):
     M_NAMES = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"]
@@ -94,13 +104,11 @@ def month_ledger(r, u):
     rate = float(r["c1"]) + float(r["c2"])
     pool = float(r["paid"])
     grace = int(u["grace_days"])
-    if rate <= 0:
-        return []
+    if rate <= 0: return []
     start_idx = due.year * 12 + (due.month - 1)
     curr_idx = today.year * 12 + (today.month - 1)
     paid_months = int(pool // rate)
     end_idx = max(curr_idx, start_idx + paid_months - (1 if pool % rate == 0 and paid_months > 0 else 0))
-    end_idx = min(end_idx, start_idx + 11)
     items = []
     for idx in range(start_idx, end_idx + 1):
         y, m0 = divmod(idx, 12)
@@ -118,4 +126,4 @@ def month_ledger(r, u):
             items.append({"lbl": lbl, "st": "OVERDUE", "bg": "#fee2e2", "fg": "#b91c1c"})
         else:
             items.append({"lbl": lbl, "st": "DUE", "bg": "#e2e8f0", "fg": "#475569"})
-    return items
+    return items[-24:]
