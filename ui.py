@@ -23,6 +23,22 @@ input,select{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:
 .mini-in{padding:6px 8px;font-size:12px;margin-bottom:4px}
 .links{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
 .links a{background:#f1f5f9;padding:5px 4px;border-radius:6px;text-align:center;font-size:11px;text-decoration:none;font-weight:600}
+@media (min-width:820px){
+  body{padding:24px;font-size:16px}
+  .app{max-width:1060px}
+  .panel{padding:18px}
+  .kpis{gap:14px}
+  .kpi{padding:16px}
+  .kpi small{font-size:12px}
+  .kpi b{font-size:22px}
+  input,select{padding:12px 14px;font-size:15px}
+  .btn-dark{padding:13px;font-size:15px}
+  .btn-sm{padding:8px 14px;font-size:13px}
+  .tabs{gap:10px}
+  .tab{padding:11px;font-size:14px}
+  .cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .rec{margin-bottom:0;padding:16px}
+}
 @media print{.no-print{display:none!important}}
 </style><meta name="google-site-verification" content="ToVep0g10BfMC0-LKR4HUpZ0Z0z7pxVD-mmF8qKEU8c" /></head><body><div class="app">
 {% with ms = get_flashed_messages() %}{% for m in ms %}<div class="panel" style="background:#fee2e2;color:#991b1b">{{ m }}</div>{% endfor %}{% endwith %}
@@ -63,7 +79,7 @@ DASH_UI = """<div class="top"><div><h2 style="margin:0">{{ u.biz }}</h2><small s
 <form method="get"><input name="tab" type="hidden" value="{{ tab }}"><input name="q" value="{{ q }}" placeholder="Search by name, {{ u.id_lbl }} or M-Pesa code..."></form>
 <div class="tabs">{% for k, lbl in [('all','All'),('overdue','Overdue'),('unpaid','Unpaid'),('paid','Paid')] %}
 <a class="tab {{ 'on' if tab==k else '' }}" href="/?tab={{ k }}&q={{ q }}">{{ lbl }}</a>{% endfor %}</div>
-{% for r in recs %}<div class="rec"><div><div><span class="unit-tag">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b></div>
+<div class="cards-grid">{% for r in recs %}<div class="rec"><div><div><span class="unit-tag">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b></div>
 <div style="font-size:12px;color:#475569;margin:4px 0">{{ u.c1_lbl }}: <b>{{ "{:,.0f}".format(r.c1) }}</b> + {{ u.c2_lbl }}: <b>{{ "{:,.0f}".format(r.c2) }}</b> • Paid: <span style="color:#16a34a">{{ "{:,.0f}".format(r.paid) }}</span></div>
 <div style="font-size:13px">Balance: <b>KES {{ "{:,.0f}".format(r.bal) }}</b> <small>Due {{ r.due }}</small></div>
 {% if r.mpesa_ref %}<div style="font-size:11px;color:#0284c7">Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
@@ -73,7 +89,7 @@ DASH_UI = """<div class="top"><div><h2 style="margin:0">{{ u.biz }}</h2><small s
 <form method="post" action="/pay/{{ r.id }}"><input class="mini-in" name="amt" type="number" step="1" placeholder="Amt (blank=full)">
 <input class="mini-in" name="ref" placeholder="M-Pesa Code"><button class="btn-dark" style="margin:0;padding:7px;font-size:12px">Record Pay</button></form>
 <div class="links">{% if r.paid > 0 %}<a href="/rcpt/{{ r.id }}" style="color:#16a34a">Receipt</a>{% endif %}<a href="/edit/{{ r.id }}" style="color:#4f46e5">Edit</a><a href="/export/{{ r.id }}" style="color:#0284c7">Statement</a><a href="/del/{{ r.id }}" style="color:#dc2626">Delete</a></div></div></div>
-{% else %}<div class="panel">No records found.</div>{% endfor %}"""
+{% else %}<div class="panel" style="grid-column:1/-1">No records found.</div>{% endfor %}</div>"""
 
 EXP_UI = """<div class="top no-print" style="gap:6px">
   <button id="img-btn" onclick="saveImg()" class="btn-dark" style="margin:0;padding:8px;background:#16a34a">Save Receipt Image</button>
