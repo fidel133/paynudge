@@ -81,14 +81,14 @@ DASH_UI = """<div class="top"><div><h2 style="margin:0">{{ u.biz }}</h2><small s
 <div class="panel"><form method="post"><div class="grid2">
 <input name="unit_id" placeholder="{{ u.id_lbl }}"><input name="name" placeholder="Client / Tenant Name" required>
 <input name="phone" placeholder="WhatsApp (07... or 254)" required><input name="due" type="date" required>
-<input name="c1" type="number" step="1" placeholder="{{ u.c1_lbl }} (KES)" required><input name="c2" type="number" step="1" placeholder="{{ u.c2_lbl }} (KES)"></div>
+<input name="c1" type="number" step="1" placeholder="{{ u.c1_lbl }} (KES)" required><input name="c2" type="number" step="1" placeholder="{{ u.c2_lbl }} (KES)"></div><select name="freq" style="margin-top:8px"><option value="monthly">Billing Cycle: Monthly (Auto-accumulates)</option><option value="weekly">Billing Cycle: Weekly (Auto-accumulates)</option><option value="once">Billing Cycle: One-Time Invoice / Credit</option></select>
 <button class="btn-dark">+ Add Record</button></form></div>
 <form method="get"><input name="tab" type="hidden" value="{{ tab }}"><input name="q" value="{{ q }}" placeholder="Search by name, {{ u.id_lbl }} or M-Pesa code..."></form>
 <div class="tabs">{% for k, lbl in [('all','All'),('overdue','Overdue'),('unpaid','Unpaid'),('paid','Paid')] %}
 <a class="tab {{ 'on' if tab==k else '' }}" href="/?tab={{ k }}&q={{ q }}">{{ lbl }}</a>{% endfor %}</div>
 <div class="cards-grid">{% for r in recs %}<div class="rec"><div><div><span class="unit-tag">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b></div>
 <div style="font-size:12px;color:#475569;margin:4px 0">{{ u.c1_lbl }}: <b>{{ "{:,.0f}".format(r.c1) }}</b> + {{ u.c2_lbl }}: <b>{{ "{:,.0f}".format(r.c2) }}</b> • Paid: <span style="color:#16a34a">{{ "{:,.0f}".format(r.paid) }}</span></div>
-<div style="font-size:13px">{% if r.overpaid > 0 %}<span style="color:#15803d">Overpaid by: <b>KES {{ "{:,.0f}".format(r.overpaid) }}</b></span>{% else %}Balance: <b>KES {{ "{:,.0f}".format(r.bal) }}</b>{% endif %} <small>({{ r.cycles }} mo • Due {{ r.due }})</small></div>
+<div style="font-size:13px">{% if r.overpaid > 0 %}<span style="color:#15803d">Overpaid by: <b>KES {{ "{:,.0f}".format(r.overpaid) }}</b></span>{% else %}Balance: <b>KES {{ "{:,.0f}".format(r.bal) }}</b>{% endif %} <small>({{ r.freq|upper }} • Next Due: {{ r.next_due }})</small></div>
 {% if r.mpesa_ref %}<div style="font-size:11px;color:#0284c7">Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
 {% if r.months %}<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">{% for m in r.months %}<span style="background:{{ m.bg }};color:{{ m.fg }};padding:2px 6px;border-radius:5px;font-size:10px;font-weight:800">{{ m.lbl }}: {{ m.st }}</span>{% endfor %}</div>{% endif %}
 <span class="pill" style="background:{{ r.pill_bg }};color:{{ r.pill_fg }}">{{ r.badge }}</span>

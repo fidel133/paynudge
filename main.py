@@ -142,9 +142,9 @@ def home():
         if expired:
             flash("Your 30-day cycle ended. Tap Pay KES 1,500 above to unlock another 30 days!")
             return redirect(url_for("home"))
-        c.execute("INSERT INTO records (uid,unit_id,name,phone,c1,c2,due) VALUES (?,?,?,?,?,?,?)",
+        c.execute("INSERT INTO records (uid,unit_id,name,phone,c1,c2,due,freq) VALUES (?,?,?,?,?,?,?,?)",
                   (u["id"], request.form["unit_id"].strip(), request.form["name"].strip(), request.form["phone"].strip(),
-                   float(request.form.get("c1") or 0), float(request.form.get("c2") or 0), request.form["due"]))
+                   float(request.form.get("c1") or 0), float(request.form.get("c2") or 0), request.form["due"], request.form.get("freq","monthly")))
         c.commit()
         return redirect(url_for("home"))
     q, tab = request.args.get("q", "").strip().lower(), request.args.get("tab", "all")

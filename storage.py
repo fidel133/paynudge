@@ -50,54 +50,71 @@ def setup_db():
     c = PgConn(DATABASE_URL) if DATABASE_URL else sqlite3.connect(DB_FILE)
     if DATABASE_URL:
         c.execute("CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY, biz TEXT NOT NULL, owner_name TEXT DEFAULT '', pay_info TEXT DEFAULT '', id_lbl TEXT DEFAULT 'House / Unit', grace_days INTEGER DEFAULT 3, c1_lbl TEXT DEFAULT 'Rent', c2_lbl TEXT DEFAULT 'Water Bill', email TEXT UNIQUE NOT NULL, pw_hash TEXT NOT NULL, plan TEXT DEFAULT 'trial', expires_at TEXT DEFAULT '')")
-        c.execute("CREATE TABLE IF NOT EXISTS records (id SERIAL PRIMARY KEY, uid INTEGER NOT NULL, unit_id TEXT, name TEXT NOT NULL, phone TEXT NOT NULL, c1 REAL DEFAULT 0, c2 REAL DEFAULT 0, paid REAL DEFAULT 0, due TEXT NOT NULL, mpesa_ref TEXT DEFAULT '', paid_date TEXT DEFAULT '', reminded_at TEXT DEFAULT '')")
+        c.execute("CREATE TABLE IF NOT EXISTS records (id SERIAL PRIMARY KEY, uid INTEGER NOT NULL, unit_id TEXT, name TEXT NOT NULL, phone TEXT NOT NULL, c1 REAL DEFAULT 0, c2 REAL DEFAULT 0, paid REAL DEFAULT 0, due TEXT NOT NULL, freq TEXT DEFAULT 'monthly', mpesa_ref TEXT DEFAULT '', paid_date TEXT DEFAULT '', reminded_at TEXT DEFAULT '')")
         c.execute("CREATE TABLE IF NOT EXISTS history (id SERIAL PRIMARY KEY, uid INTEGER NOT NULL, period TEXT NOT NULL, unit_id TEXT, name TEXT NOT NULL, c1 REAL, c2 REAL, paid REAL, bal REAL, due TEXT, mpesa_ref TEXT, st TEXT)")
+        try: c.execute("ALTER TABLE records ADD COLUMN IF NOT EXISTS freq TEXT DEFAULT 'monthly'")
+        except Exception: pass
     else:
         c.executescript("""
             CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, biz TEXT NOT NULL, owner_name TEXT DEFAULT '', pay_info TEXT DEFAULT '', id_lbl TEXT DEFAULT 'House / Unit', grace_days INTEGER DEFAULT 3, c1_lbl TEXT DEFAULT 'Rent', c2_lbl TEXT DEFAULT 'Water Bill', email TEXT UNIQUE NOT NULL, pw_hash TEXT NOT NULL, plan TEXT DEFAULT 'trial', expires_at TEXT DEFAULT '');
-            CREATE TABLE IF NOT EXISTS records (id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, unit_id TEXT, name TEXT NOT NULL, phone TEXT NOT NULL, c1 REAL DEFAULT 0, c2 REAL DEFAULT 0, paid REAL DEFAULT 0, due TEXT NOT NULL, mpesa_ref TEXT DEFAULT '', paid_date TEXT DEFAULT '', reminded_at TEXT DEFAULT '');
+            CREATE TABLE IF NOT EXISTS records (id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, unit_id TEXT, name TEXT NOT NULL, phone TEXT NOT NULL, c1 REAL DEFAULT 0, c2 REAL DEFAULT 0, paid REAL DEFAULT 0, due TEXT NOT NULL, freq TEXT DEFAULT 'monthly', mpesa_ref TEXT DEFAULT '', paid_date TEXT DEFAULT '', reminded_at TEXT DEFAULT '');
             CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, period TEXT NOT NULL, unit_id TEXT, name TEXT NOT NULL, c1 REAL, c2 REAL, paid REAL, bal REAL, due TEXT, mpesa_ref TEXT, st TEXT);
         """)
+        try: c.execute("ALTER TABLE records ADD COLUMN freq TEXT DEFAULT 'monthly'")
+        except Exception: pass
         c.commit(); c.close()
 
 def ensure_history(): setup_db()
 
-def next_month_iso(iso_str):
-    y, m, d = map(int, iso_str.split("-"))
-    m += 1
-    if m > 12: y, m = y + 1, 1
-    last_day = [31, 29 if (y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]
-    return f"{y:04d}-{m:02d}-{min(d, last_day):02d}"
+def add_months(d_obj, n):
+    y = d_obj.year + (d_obj.month - 1 + n) // 12
+    m = (d_obj.month - 1 + n) % 12 + 1
+    last_d = [31, 29 if (y%4==0 and (y%100!=0 or y%400==0)) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]
+    return date(y, m, min(d_obj.day, last_d))
 
-def elapsed_cycles(due, today):
-    months = (today.year - due.year) * 12 + (today.month - due.month)
-    if today.day >= due.day:
-        months += 1
-    return max(1, months)
+def next_month_iso(iso_str):
+    return add_months(date.fromisoformat(iso_str), 1).isoformat()
 
 def enrich(r, u):
     due = date.fromisoformat(r["due"])
-    cutoff = due + timedelta(days=int(u["grace_days"]))
+    freq = dict(r).get("freq") or "monthly"
     today = date.today()
     rate = float(r["c1"]) + float(r["c2"])
-    cycles = elapsed_cycles(due, today)
-    tot = rate * cycles
     paid = float(r["paid"])
+    if freq == "once":
+        cycles = 1
+        paid_cycles = int(paid // rate) if rate > 0 else 0
+        next_due = due
+    elif freq == "weekly":
+        cycles = max(1, ((today - due).days // 7) + 1) if today >= due else 1
+        paid_cycles = int(paid // rate) if rate > 0 else 0
+        next_due = due + timedelta(days=7 * max(cycles, paid_cycles))
+    else:
+        m_diff = (today.year - due.year) * 12 + (today.month - due.month)
+        if today.day >= due.day: m_diff += 1
+        cycles = max(1, m_diff)
+        paid_cycles = int(paid // rate) if rate > 0 else 0
+        next_due = add_months(due, max(cycles, paid_cycles))
+    tot = rate * cycles
     bal = tot - paid
     overpaid = abs(bal) if bal < -0.01 else 0
+    cutoff = due + timedelta(days=int(u["grace_days"]))
     if overpaid > 0:
         st, badge, pill_bg, pill_fg = "PAID", f"OVERPAID +KES {overpaid:,.0f}", "#dcfce7", "#15803d"
     elif bal <= 0.01:
         st, badge, pill_bg, pill_fg = "PAID", "PAID", "#dcfce7", "#15803d"
     elif today > cutoff:
-        st, badge, pill_bg, pill_fg = "OVERDUE", f"OVERDUE {(today - cutoff).days}D ({cycles} MO)", "#fee2e2", "#b91c1c"
+        lbl_unit = "WK" if freq == "weekly" else ("INV" if freq == "once" else "MO")
+        st, badge, pill_bg, pill_fg = "OVERDUE", f"OVERDUE {(today - cutoff).days}D ({cycles} {lbl_unit})", "#fee2e2", "#b91c1c"
     elif today > due:
         st, badge, pill_bg, pill_fg = "UNPAID", f"GRACE ({(cutoff - today).days}D LEFT)", "#fef3c7", "#b45309"
     else:
         st, badge, pill_bg, pill_fg = "UNPAID", f"DUE IN {(due - today).days} DAYS", "#dbeafe", "#1d4ed8"
-    return {**dict(r), "tot": tot, "bal": bal, "overpaid": overpaid, "cycles": cycles, "st": st, "badge": badge, "pill_bg": pill_bg, "pill_fg": pill_fg}
+    return {**dict(r), "freq": freq, "tot": tot, "bal": bal, "overpaid": overpaid, "cycles": cycles, "next_due": next_due.isoformat(), "st": st, "badge": badge, "pill_bg": pill_bg, "pill_fg": pill_fg}
 
 def month_ledger(r, u):
+    freq = dict(r).get("freq") or "monthly"
+    if freq != "monthly": return []
     M_NAMES = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"]
     due = date.fromisoformat(r["due"])
     today = date.today()
@@ -114,8 +131,7 @@ def month_ledger(r, u):
         y, m0 = divmod(idx, 12)
         m = m0 + 1
         lbl = f"{M_NAMES[m0]} '{str(y)[2:]}"
-        last_d = [31, 29 if (y%4==0 and (y%100!=0 or y%400==0)) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m0]
-        m_due = date(y, m, min(due.day, last_d))
+        m_due = add_months(due, idx - start_idx)
         if pool >= rate - 0.01:
             items.append({"lbl": lbl, "st": "PAID", "bg": "#dcfce7", "fg": "#15803d"})
             pool -= rate
