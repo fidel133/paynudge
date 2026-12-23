@@ -40,7 +40,7 @@ input,select{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:
   .rec{margin-bottom:0;padding:16px}
 }
 @media print{.no-print{display:none!important}}
-</style><meta name="google-site-verification" content="ToVep0g10BfMC0-LKR4HUpZ0Z0z7pxVD-mmF8qKEU8c" /></head><body><div class="app">
+</style><meta name="google-site-verification" content="ToVep0g10BfMC0-LKR4HUpZ0Z0z7pxVD-mmF8qKEU8c" /><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://w3.org viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230f172a%27/%3E%3Ctext x=%2715%27 y=%2745%27 font-family=%27system-ui,sans-serif%27 font-weight=%27900%27 font-size=%2736%27 fill=%27%23ffffff%27%3EP%3C/text%3E%3Ccircle cx=%2747%27 cy=%2744%27 r=%2711%27 fill=%27%2316a34a%27/%3E%3Cpath d=%27M42 44l3.5 3.5L52 40.5%27 stroke=%27%23ffffff%27 stroke-width=%273%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E"></head><body><div class="app">
 {% with ms = get_flashed_messages() %}{% for m in ms %}<div class="panel" style="background:#fee2e2;color:#991b1b">{{ m }}</div>{% endfor %}{% endwith %}
 {{ content|safe }}</div></body></html>"""
 
