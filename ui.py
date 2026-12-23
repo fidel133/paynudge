@@ -1,4 +1,4 @@
-PAGE = """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+PAGE = """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>PayNudge — Overdue Balance Tracker & 1-Click WhatsApp Reminders</title><meta name="description" content="Track unpaid rent, credit sales, and client invoices with a 3-day grace period and instant WhatsApp payment reminders & PNG receipts.">
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;background:#eef2f6;margin:0;padding:12px;color:#0f172a}
 .app{max-width:540px;margin:auto}
@@ -123,3 +123,19 @@ HIST_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Archived P
 <div class="top"><div><span class="unit-tag">{{ h.period }}</span> <b>{{ h.name }}</b> ({{ h.unit_id or '-' }})</div><b style="color:{{ '#16a34a' if h.st=='PAID' else '#dc2626' }}">{{ h.st }}</b></div>
 <div style="font-size:12px;color:#475569;margin-top:4px">Billed: KES {{ "{:,.0f}".format(h.c1 + h.c2) }} • Paid: <b style="color:#16a34a">KES {{ "{:,.0f}".format(h.paid) }}</b> • Unpaid: <b style="color:#dc2626">KES {{ "{:,.0f}".format(h.bal) }}</b>{% if h.mpesa_ref %} • Ref: {{ h.mpesa_ref }}{% endif %}</div></div>
 {% else %}<p>No archived months yet.</p>{% endfor %}</div>"""
+
+LAND_UI = """<div class="panel" style="text-align:center;padding:24px 16px">
+  <span class="unit-tag" style="background:#16a34a">FREE 30-DAY TRIAL</span>
+  <h1 style="margin:12px 0 8px;font-size:24px">Stop Chasing Late Payments Manually</h1>
+  <p style="color:#475569;font-size:14px;line-height:1.5">PayNudge tracks unpaid rent, credit sales, and invoices, applies an automatic <b>3-day grace period</b>, and sends itemized <b>WhatsApp reminders & PNG receipts</b> in 1 tap.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
+    <a href="/register" class="btn-dark" style="margin:0;text-decoration:none">Start Free (30 Days)</a>
+    <a href="/login" class="btn-sm" style="padding:11px;font-size:14px">Sign In</a>
+  </div>
+</div>
+<div class="panel">
+  <h3 style="margin-top:0">Built for Every Business</h3>
+  <p style="font-size:13px;color:#334155">✓ <b>Landlords & Property Managers:</b> Track monthly rent, water bills, and M-Pesa codes.<br>
+  ✓ <b>Shops & Wholesalers:</b> Monitor credit sales with a 3-day grace countdown.<br>
+  ✓ <b>Freelancers, Schools & SACCOs:</b> Send instant WhatsApp nudges and downloadable receipt images.</p>
+</div>"""

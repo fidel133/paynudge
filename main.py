@@ -6,7 +6,7 @@ from flask import Flask, Response, flash, g, redirect, render_template_string, r
 from werkzeug.security import check_password_hash, generate_password_hash
 from config import NICHES
 from storage import db, enrich, ensure_history, next_month_iso, setup_db
-from ui import ADMIN_UI, DASH_UI, EDIT_UI, EXP_UI, HIST_UI, LOG_UI, PAGE, PRO_BOX, REG_UI
+from ui import ADMIN_UI, DASH_UI, EDIT_UI, EXP_UI, HIST_UI, LAND_UI, LOG_UI, PAGE, PRO_BOX, REG_UI
 
 app = Flask(__name__)
 setup_db()
@@ -92,9 +92,15 @@ def history_view():
     rows = c.execute("SELECT * FROM history WHERE uid=? ORDER BY id DESC", (session["uid"],)).fetchall()
     return render_template_string(PAGE, content=render_template_string(HIST_UI, rows=rows))
 
+@app.route("/robots.txt")
+def robots(): return Response("User-agent: *\nAllow: /\nSitemap: https://onrender.com", mimetype="text/plain")
+
+@app.route("/sitemap.xml")
+def sitemap(): return Response("<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://sitemaps.org\"><url><loc>https://onrender.com</loc></url><url><loc>https://onrender.com</loc></url><url><loc>https://onrender.com</loc></url></urlset>", mimetype="application/xml")
+
 @app.route("/", methods=["GET", "POST"])
-@guard
 def home():
+    if "uid" not in session: return render_template_string(PAGE, content=LAND_UI)
     c = db()
     u = c.execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone()
     exp_str = u["expires_at"] or (date.today()+timedelta(days=30)).isoformat()
