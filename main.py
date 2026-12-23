@@ -29,9 +29,24 @@ else:
         _s.commit(); _s.close()
     except Exception: pass
 
+@app.route("/icon.png")
+def pwa_icon():
+    import zlib, struct
+    w = h = 192
+    raw = bytearray()
+    for y in range(h):
+        raw.append(0)
+        for x in range(w):
+            in_p = (58 <= x <= 78 and 46 <= y <= 146) or (78 <= x <= 126 and ((46 <= y <= 66) or (88 <= y <= 108))) or (114 <= x <= 134 and 46 <= y <= 108)
+            raw.extend((255, 255, 255) if in_p else (15, 23, 42))
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b"")
+    return Response(png, mimetype="image/png")
+
 @app.route("/manifest.json")
 def manifest():
-    return Response('{"name":"PayNudge Kenya","short_name":"PayNudge","start_url":"/","display":"standalone","background_color":"#eef2f6","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=\'http://w3.org\' viewBox=\'0 0 192 192\'%3E%3Crect width=\'192\' height=\'192\' rx=\'36\' fill=\'%230f172a\'/%3E%3Ctext x=\'96\' y=\'128\' font-family=\'sans-serif\' font-size=\'100\' font-weight=\'bold\' fill=\'%23fff\' text-anchor=\'middle\'%3EP%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}', mimetype="application/manifest+json")
+    return Response('{"name":"PayNudge Kenya","short_name":"PayNudge","start_url":"/","display":"standalone","background_color":"#eef2f6","theme_color":"#0f172a","icons":[{"src":"/icon.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"/icon.png","sizes":"512x512","type":"image/png"}]}', mimetype="application/manifest+json")
 
 @app.route("/sw.js")
 def sw():
