@@ -340,6 +340,12 @@ def wa_rcpt(rid):
     elif len(phone) == 9 and phone[0] in ("7", "1"): phone = "254" + phone
     return redirect("whatsapp://send?" + urlencode({"phone": phone, "text": msg}))
 
+
+import traceback
+@app.errorhandler(Exception)
+def handle_err(e):
+    return f"<pre>{traceback.format_exc()}</pre>", 500
+
 if __name__ == "__main__":
     setup_db()
     app.run(host="0.0.0.0", port=5000, debug=True)
