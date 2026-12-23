@@ -16,6 +16,17 @@ def health(): return "OK", 200
 app.secret_key = os.environ.get("SECRET_KEY", "emolga-paynudge-secret")
 app.permanent_session_lifetime = timedelta(days=30)
 
+import gzip
+@app.after_request
+def compress(resp):
+    if "gzip" in request.headers.get("Accept-Encoding","") and resp.status_code == 200 and not resp.direct_passthrough:
+        data = resp.get_data()
+        if len(data) > 500:
+            resp.set_data(gzip.compress(data, compresslevel=5))
+            resp.headers["Content-Encoding"] = "gzip"
+            resp.headers["Content-Length"] = len(resp.get_data())
+    return resp
+
 @app.teardown_appcontext
 def close(e):
     c = g.pop("db", None)
