@@ -314,6 +314,28 @@ def paystack_webhook():
             extend_user_30d(int(uid))
     return "OK", 200
 
+@app.route("/rcpt/<int:rid>")
+@guard
+def wa_rcpt(rid):
+    c = db()
+    u = c.execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone()
+    r = c.execute("SELECT * FROM records WHERE id=? AND uid=?", (rid, u["id"])).fetchone()
+    if not r: return redirect(url_for("home"))
+    info = enrich(r, u)
+    ref_line = f"\n• M-Pesa Ref: {r['mpesa_ref']}" if r["mpesa_ref"] else ""
+    msg = (
+        f"Payment Receipt from {u['biz']}:\n"
+        f"Hello {r['name']} ({u['id_lbl']}: {r['unit_id'] or '-'}), we confirm receipt of your payment:\n"
+        f"• Total Billed: KES {info['tot']:,.0f}\n"
+        f"• Amount Paid: KES {float(r['paid']):,.0f}{ref_line}\n"
+        f"• Balance Remaining: KES {info['bal']:,.0f}\n"
+        f"Thank you for your business!"
+    )
+    phone = "".join(filter(str.isdigit, r["phone"]))
+    if phone.startswith("0") and len(phone) == 10: phone = "254" + phone[1:]
+    elif len(phone) == 9 and phone[0] in ("7", "1"): phone = "254" + phone
+    return redirect("whatsapp://send?" + urlencode({"phone": phone, "text": msg}))
+
 if __name__ == "__main__":
     setup_db()
     app.run(host="0.0.0.0", port=5000, debug=True)
