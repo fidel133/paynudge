@@ -171,6 +171,180 @@ HIST_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Archived P
 {% else %}<p>No archived months yet.</p>{% endfor %}</div>"""
 
 LAND_UI = """<div class="panel" style="text-align:center;padding:24px 16px">
+  <span class="unit-tag" style="background:#16a34a">FREE 30-DAY TRIAL &middot; NO CARD NEEDED</span>
+  <h1 style="margin:12px 0 8px;font-size:24px;line-height:1.25">PayNudge Kenya: Stop Chasing Late Payments Manually</h1>
+  <p style="color:#475569;font-size:14px;line-height:1.5">Track unpaid rent, duka credit, and invoices with an automatic <b>3-day grace countdown</b>, smart <b>M-Pesa SMS auto-fill</b>, and 1-tap <b>WhatsApp reminders &amp; PNG receipts</b>.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
+    <a href="/register" class="btn-dark" style="margin:0;text-decoration:none">Start Free (30 Days)</a>
+    <a href="/login" class="btn-sm" style="padding:11px;font-size:14px">Sign In</a>
+  </div>
+</div>
+
+<div class="panel" style="background:#f8fafc">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <h3 style="margin:0;font-size:15px">Live WhatsApp Reminder Preview</h3>
+    <span style="font-size:11px;color:#16a34a;font-weight:700">1-Tap Send</span>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px">
+    <button type="button" id="pv-rent" onclick="showPv('rent')" class="btn-dark" style="margin:0;padding:7px;font-size:12px">🏠 Rentals</button>
+    <button type="button" id="pv-shop" onclick="showPv('shop')" class="btn-sm" style="padding:7px;font-size:12px">🛒 Duka/Shop</button>
+    <button type="button" id="pv-work" onclick="showPv('work')" class="btn-sm" style="padding:7px;font-size:12px">💼 Services</button>
+  </div>
+  <div style="background:#dcf8c6;border:1px solid #bbf7d0;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.5;color:#1e293b;white-space:pre-line;font-family:sans-serif" id="pv-box">Hello *Brian Kamau* (Unit B4),
+Friendly reminder from *Kilimani Heights Apts*:
+&bull; Rent: KES 18,000
+&bull; Water / Garbage: KES 1,200
+&bull; Paid: KES 10,000
+*Balance Due: KES 9,200* (Due: 05 Jan)
+
+Pay via M-Pesa Paybill 247247 Acc 019283. Thank you!</div>
+  <script>
+  const PVS = {
+    rent: "Hello *Brian Kamau* (Unit B4),\nFriendly reminder from *Kilimani Heights Apts*:\n• Rent: KES 18,000\n• Water / Garbage: KES 1,200\n• Paid: KES 10,000\n*Balance Due: KES 9,200* (Due: 05 Jan)\n\nPay via M-Pesa Paybill 247247 Acc 019283. Thank you!",
+    shop: "Hello *Grace Wanjiku* (0712***890),\nFriendly reminder from *Umoja Wholesale Store*:\n• Goods / Items: KES 14,500\n• Delivery: KES 500\n• Paid: KES 5,000\n*Balance Due: KES 10,000* (Due: Today)\n\nPay via M-Pesa Till 5489210. Thank you!",
+    work: "Hello *David Ochieng* (INV-108),\nFriendly reminder from *Nairobi Creative Studio*:\n• Service Fee: KES 25,000\n• Extra Revisions: KES 3,000\n• Paid: KES 15,000\n*Balance Due: KES 13,000* (Due: 10 Jan)\n\nPay via M-Pesa Till 882190. Thank you!"
+  };
+  function showPv(k){
+    document.getElementById("pv-box").textContent = PVS[k];
+    ["rent","shop","work"].forEach(x=>{
+      const b = document.getElementById("pv-"+x);
+      b.className = (x===k) ? "btn-dark" : "btn-sm";
+      b.style.margin = "0"; b.style.padding = "7px"; b.style.fontSize = "12px";
+    });
+  }
+  </script>
+</div>
+
+<div class="panel">
+  <h3 style="margin-top:0">Built for Every Kenyan Business</h3>
+  <p style="font-size:13px;color:#334155;line-height:1.6;margin-bottom:0">
+    &#10003; <b>Landlords &amp; Property Managers:</b> Track monthly rent, water bills, and M-Pesa codes.<br>
+    &#10003; <b>Shops &amp; Wholesalers:</b> Monitor credit sales with an automatic 3-day grace countdown.<br>
+    &#10003; <b>Freelancers, Schools &amp; SACCOs:</b> Paste M-Pesa SMS to auto-fill payments and share PNG receipts.<br>
+    &#10003; <b>Simple Pricing:</b> Free up to 8 clients &amp; 30-day full access &mdash; upgrade anytime to unlimited Pro for <b>KES 1,500/mo</b>.
+  </p>
+</div>"""
+
+REG_UI = """<div class="panel"><h2>Create Business Account</h2><form method="post">
+<p><input name="owner_name" placeholder="Your Full Name" required></p><p><input name="biz" placeholder="Business Name (e.g. Emolga)" required></p>
+<p><select name="niche" required><option value="" disabled selected>-- Select Business Niche --</option>{opts}</select></p>
+<p><input name="pay_info" placeholder="Where Payment Is Made (e.g. Paybill: 60400800)"></p>
+<p><input type="email" name="email" placeholder="Email Address" required></p>
+<p><input type="password" name="pw" minlength="6" placeholder="Password" required></p>
+<button class="btn-dark">Create Account</button></form><p><a href="/login">Already have an account? Sign in</a></p></div>"""
+
+LOG_UI = """<div class="panel"><h2>Sign In</h2><form method="post">
+<p><input type="email" name="email" placeholder="Email" required></p>
+<p><input type="password" name="pw" placeholder="Password" required></p>
+<button class="btn-dark">Log In</button></form><p><a href="/register">Create Business Account</a></p></div>"""
+
+DASH_UI = """<div class="top"><div><h2 style="margin:0">{{ u.biz }}</h2><small style="color:#64748b">{{ u.pay_info }} • Overdue after {{ u.grace_days }}d</small></div>
+<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">{% if u.email == 'fnorvine@gmail.com' %}<a class="btn-sm" style="background:#fef3c7;color:#92400e" href="/admin?key=emolga2026">Admin</a>{% endif %}<a class="btn-sm" href="/history">Past Months</a><a class="btn-sm btn-blue" href="/export/all">All Report</a><a class="btn-sm" href="/logout">Logout</a></div></div>
+<details class="panel"><summary style="font-weight:700;font-size:13px;cursor:pointer">Business Settings, Password & Monthly Reset</summary>
+<form method="post" action="/settings" style="margin-top:10px">
+<select onchange="if(this.value){var p=this.value.split('|');var f=this.form;f.id_lbl.value=p[0];f.c1_lbl.value=p[1];f.c2_lbl.value=p[2];}" style="width:100%;padding:8px;margin-bottom:8px;border-radius:8px;border:1px solid #cbd5e1;font-size:13px;background:#f8fafc">
+  <option value="">⚡ Switch Business Niche Preset...</option>
+  <option value="House / Unit No|Rent|Water / Garbage">🏠 Landlord / Rentals (Rent & Water)</option>
+  <option value="Phone / Customer|Goods / Items|Delivery / Balance">🛒 Duka / Retail Credit (Goods & Delivery)</option>
+  <option value="Invoice / Job No|Service Fee|Materials / Extra">💼 Freelancer / Agency (Service & Materials)</option>
+  <option value="Student / Member ID|Tuition / Fee|Books / Uniform">🎓 School / Gym / Chama (Fees & Extras)</option>
+</select><div class="grid2">
+<input name="biz" value="{{ u.biz }}" placeholder="Business Name"><input name="pay_info" value="{{ u.pay_info }}" placeholder="Where Payment Is Made">
+<input name="id_lbl" value="{{ u.id_lbl }}" placeholder="ID Label"><input name="grace_days" type="number" value="{{ u.grace_days }}" placeholder="Grace Days">
+<input name="c1_lbl" value="{{ u.c1_lbl }}" placeholder="Charge 1"><input name="c2_lbl" value="{{ u.c2_lbl }}" placeholder="Charge 2"></div>
+<input name="new_pw" type="password" placeholder="New Password (Leave blank to keep)" style="margin-top:8px">
+<button class="btn-sm" style="width:100%;margin-top:8px;padding:9px">Save Changes</button></form>
+<form method="post" action="/reset-month"><button class="btn-sm" style="width:100%;margin-top:6px;padding:9px;background:#fef3c7;color:#92400e">Archive & Roll Over to Next Month</button></form></details>
+{% if next_over %}<div class="panel" style="background:#fef2f2;border:1px solid #fecaca;padding:10px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#b91c1c">Action Needed: {{ over_cnt }} Overdue</b><span id="q-stat" style="font-size:11px;font-weight:700;color:#991b1b"></span></div><small id="q-info">{{ next_over.name }} (KES {{ "{:,.0f}".format(next_over.bal) }})</small><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><a id="q-btn" class="wa-btn" style="background:#dc2626;margin:0" href="/wa/{{ next_over.id }}">Send WhatsApp (1/{{ over_cnt }})</a><button type="button" onclick="nextQueue()" class="btn-sm" style="background:#fff;border:1px solid #fca5a5;color:#b91c1c;padding:8px">Skip to Next &rarr;</button></div></div>
+<script>
+const OVER_Q = [{% for r in recs if r.is_over %}{id:{{ r.id }},name:{{ r.name|tojson }},bal:{{ r.bal }}},{% endfor %}];
+let qIdx = 0;
+function renderQ(){
+  if(!OVER_Q.length) return;
+  const item = OVER_Q[qIdx % OVER_Q.length];
+  document.getElementById("q-stat").textContent = "Queue: " + ((qIdx % OVER_Q.length)+1) + " of " + OVER_Q.length;
+  document.getElementById("q-info").textContent = item.name + " (KES " + Number(item.bal).toLocaleString() + ")";
+  const btn = document.getElementById("q-btn");
+  btn.href = "/wa/" + item.id;
+  btn.textContent = "Send WhatsApp (" + ((qIdx % OVER_Q.length)+1) + "/" + OVER_Q.length + ")";
+}
+function nextQueue(){ qIdx++; renderQ(); }
+document.getElementById("q-btn")?.addEventListener("click", ()=>{ setTimeout(nextQueue, 600); });
+</script>{% endif %}
+<div class="kpis"><div class="kpi"><small>Unpaid Bal</small><b style="color:#dc2626">KES {{ "{:,.0f}".format(unpaid_tot) }}</b></div>
+<div class="kpi"><small>Overdue</small><b style="color:#d97706">{{ over_cnt }} Clients</b></div>
+<div class="kpi"><small>Collected</small><b style="color:#16a34a">KES {{ "{:,.0f}".format(coll_tot) }}</b></div></div>
+<div class="panel"><form method="post"><div class="grid2">
+<input name="unit_id" placeholder="{{ u.id_lbl }}"><input name="name" placeholder="Client / Tenant Name" required>
+<input name="phone" placeholder="WhatsApp (07... or 254)" required><input name="due" type="date" required>
+<input name="c1" type="number" step="1" placeholder="{{ u.c1_lbl }} (KES)" required><input name="c2" type="number" step="1" placeholder="{{ u.c2_lbl }} (KES)"></div><select name="freq" style="margin-top:8px"><option value="monthly">Billing Cycle: Monthly (Auto-accumulates)</option><option value="weekly">Billing Cycle: Weekly (Auto-accumulates)</option><option value="once">Billing Cycle: One-Time Invoice / Credit</option></select>
+<button class="btn-dark">+ Add Record</button></form></div>
+<form method="get"><input name="tab" type="hidden" value="{{ tab }}"><input name="q" value="{{ q }}" placeholder="Search by name, {{ u.id_lbl }} or M-Pesa code..."></form>
+<div class="tabs">{% for k, lbl in [('all','All'),('overdue','Overdue'),('unpaid','Unpaid'),('paid','Paid')] %}
+<a class="tab {{ 'on' if tab==k else '' }}" href="/?tab={{ k }}&q={{ q }}">{{ lbl }}</a>{% endfor %}</div>
+<div class="cards-grid">{% for r in recs %}<div class="rec"><div><div><span class="unit-tag">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b></div>
+<div style="font-size:12px;color:#475569;margin:4px 0">{{ u.c1_lbl }}: <b>{{ "{:,.0f}".format(r.c1) }}</b> + {{ u.c2_lbl }}: <b>{{ "{:,.0f}".format(r.c2) }}</b> • Paid: <span style="color:#16a34a">{{ "{:,.0f}".format(r.paid) }}</span></div>
+<div style="font-size:13px">{% if r.overpaid > 0 %}<span style="color:#15803d">Overpaid by: <b>KES {{ "{:,.0f}".format(r.overpaid) }}</b></span>{% else %}Balance: <b>KES {{ "{:,.0f}".format(r.bal) }}</b>{% endif %} <small>({{ r.freq|upper }} • Next Due: {{ r.next_due }})</small></div>
+{% if r.mpesa_ref %}<div style="font-size:11px;color:#0284c7">Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
+{% if r.months %}<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">{% for m in r.months %}<span style="background:{{ m.bg }};color:{{ m.fg }};padding:2px 6px;border-radius:5px;font-size:10px;font-weight:800">{{ m.lbl }}: {{ m.st }}</span>{% endfor %}</div>{% endif %}
+<span class="pill" style="background:{{ r.pill_bg }};color:{{ r.pill_fg }}">{{ r.badge }}</span>
+{% if r.reminded_at %}<div style="font-size:10px;color:#16a34a;margin-top:3px">✓ Reminded {{ r.reminded_at }}</div>{% endif %}</div>
+<div><a class="wa-btn" href="/wa/{{ r.id }}">WhatsApp</a>
+<form method="post" action="/pay/{{ r.id }}"><input class="mini-in" name="amt" type="number" step="1" placeholder="Amt (blank=full)">
+<input class="mini-in" name="ref" placeholder="M-Pesa Code or Paste SMS" oninput="parseMpesa(this)"><button class="btn-dark" style="margin:0;padding:7px;font-size:12px">Record Pay</button></form>
+<div class="links">{% if r.paid > 0 %}<a href="/rcpt/{{ r.id }}" style="color:#16a34a">Receipt</a>{% endif %}<a href="/edit/{{ r.id }}" style="color:#4f46e5">Edit</a><a href="/export/{{ r.id }}" style="color:#0284c7">Statement</a><a href="/del/{{ r.id }}" style="color:#dc2626">Delete</a></div></div></div>
+{% else %}<div class="panel" style="grid-column:1/-1">No records found.</div>{% endfor %}</div>"""
+
+EXP_UI = """<div class="top no-print" style="gap:6px">
+  <button id="img-btn" onclick="saveImg()" class="btn-dark" style="margin:0;padding:8px;background:#16a34a">Save Receipt Image</button>
+  <button onclick="window.print()" class="btn-dark" style="margin:0;padding:8px">Print / PDF</button>
+  <a href="/export/{{ target }}?fmt=csv" class="btn-sm" style="padding:9px 12px">Excel</a>
+  <a href="/" class="btn-sm" style="padding:9px 12px">Back</a>
+</div>
+<div class="panel" style="background:#fff">
+  <div class="top"><div><h2 style="margin:0">{{ u.biz }}</h2><small>{{ u.pay_info }}</small></div>
+  <div style="text-align:right"><b>Statement: {{ title }}</b><br><small>{{ today }}</small></div></div><hr>
+  {% for r in recs %}<div class="panel" style="border:1px solid #e2e8f0;box-shadow:none">
+    <div class="top"><div><span class="unit-tag">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b><br><small>Phone: {{ r.phone }} • Due: {{ r.due }}</small></div><b style="color:{{ r.pill_fg }}">{{ r.st }}</b></div>
+    <div class="grid2" style="font-size:13px;margin-top:6px"><div>{{ u.c1_lbl }}: KES {{ "{:,.0f}".format(r.c1) }}</div><div>{{ u.c2_lbl }}: KES {{ "{:,.0f}".format(r.c2) }}</div>
+    <div>Paid: <span style="color:#16a34a">KES {{ "{:,.0f}".format(r.paid) }}</span></div><div>Balance: <b style="color:#dc2626">KES {{ "{:,.0f}".format(r.bal) }}</b></div></div>
+    {% if r.mpesa_ref %}<div style="font-size:12px;color:#0284c7;margin-top:4px">Payment Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
+  </div>{% endfor %}
+  <div class="top" style="margin-top:8px"><span>Collected: <b style="color:#16a34a">KES {{ "{:,.0f}".format(coll) }}</b></span><span>Balance Due: <b style="color:#dc2626">KES {{ "{:,.0f}".format(due_tot) }}</b></span></div>
+</div>
+<script>
+const DATA = {biz:{{ u.biz|tojson }},pay:{{ u.pay_info|tojson }},title:{{ title|tojson }},today:{{ today|tojson }},c1:{{ u.c1_lbl|tojson }},c2:{{ u.c2_lbl|tojson }},coll:"{{ "{:,.0f}".format(coll) }}",due:"{{ "{:,.0f}".format(due_tot) }}",rows:[{% for r in recs %}{u:{{ (r.unit_id or "-")|tojson }},n:{{ r.name|tojson }},d:{{ r.due|tojson }},c1:"{{ "{:,.0f}".format(r.c1) }}",c2:"{{ "{:,.0f}".format(r.c2) }}",p:"{{ "{:,.0f}".format(r.paid) }}",b:"{{ "{:,.0f}".format(r.bal) }}",ref:{{ r.mpesa_ref|tojson }},st:{{ r.st|tojson }}},{% endfor %}]};
+function saveImg(){const cv=document.createElement("canvas"),ctx=cv.getContext("2d");cv.width=720;cv.height=240+DATA.rows.length*155;ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle="#0f172a";ctx.font="bold 28px sans-serif";ctx.fillText(DATA.biz,32,52);ctx.fillStyle="#64748b";ctx.font="18px sans-serif";ctx.fillText(DATA.pay||"Official Statement",32,80);ctx.textAlign="right";ctx.fillStyle="#0f172a";ctx.font="bold 20px sans-serif";ctx.fillText("Statement: "+DATA.title,688,52);ctx.fillStyle="#64748b";ctx.font="17px sans-serif";ctx.fillText(DATA.today,688,80);ctx.textAlign="left";ctx.strokeStyle="#e2e8f0";ctx.beginPath();ctx.moveTo(32,102);ctx.lineTo(688,102);ctx.stroke();let y=125;DATA.rows.forEach(r=>{ctx.strokeStyle="#cbd5e1";ctx.strokeRect(32,y,656,135);ctx.fillStyle="#0f172a";ctx.font="bold 21px sans-serif";ctx.fillText("["+r.u+"] "+r.n,48,y+34);ctx.textAlign="right";ctx.fillStyle=r.st==="PAID"?"#16a34a":"#dc2626";ctx.fillText(r.st,670,y+34);ctx.textAlign="left";ctx.fillStyle="#334155";ctx.font="18px sans-serif";ctx.fillText(DATA.c1+": KES "+r.c1+"   |   "+DATA.c2+": KES "+r.c2,48,y+68);ctx.fillText("Paid: KES "+r.p+"   |   Balance: KES "+r.b+" (Due "+r.d+")",48,y+98);if(r.ref){ctx.fillStyle="#0284c7";ctx.font="16px sans-serif";ctx.fillText("Payment Ref: "+r.ref,48,y+122);}y+=155;});ctx.fillStyle="#16a34a";ctx.font="bold 22px sans-serif";ctx.fillText("Collected: KES "+DATA.coll,32,y+35);ctx.textAlign="right";ctx.fillStyle="#dc2626";ctx.fillText("Balance Due: KES "+DATA.due,688,y+35);const a=document.createElement("a");a.download=DATA.title.replace(/\s+/g,"_")+"_receipt.png";a.href=cv.toDataURL("image/png");a.click();}
+</script>"""
+
+EDIT_UI = """<div class="panel"><div class="top"><h3 style="margin:0">Edit Record</h3><a href="/" class="btn-sm">Cancel</a></div>
+<form method="post" style="margin-top:10px"><div class="grid2">
+<div><small>{{ u.id_lbl }}</small><input name="unit_id" value="{{ r.unit_id or '' }}"></div>
+<div><small>Client / Tenant Name</small><input name="name" value="{{ r.name }}" required></div>
+<div><small>WhatsApp Phone</small><input name="phone" value="{{ r.phone }}" required></div>
+<div><small>Due Date</small><input name="due" type="date" value="{{ r.due }}" required></div>
+<div><small>{{ u.c1_lbl }}</small><input name="c1" type="number" step="1" value="{{ r.c1|int }}" required></div>
+<div><small>{{ u.c2_lbl }}</small><input name="c2" type="number" step="1" value="{{ r.c2|int }}"></div>
+<div><small>Total Paid</small><input name="paid" type="number" step="1" value="{{ r.paid|int }}"></div>
+<div><small>M-Pesa Code</small><input name="mpesa_ref" value="{{ r.mpesa_ref or '' }}"></div>
+</div><button class="btn-dark">Save Updates</button></form></div>"""
+
+PRO_BOX = """<div class="panel" style="background:{{ '#fef2f2' if expired else '#fffbeb' }};border:1px solid {{ '#fecaca' if expired else '#fcd34d' }}">
+<div class="top"><div><b>{{ 'Subscription Expired — Renew Now' if expired else 'Active Plan: ' ~ days_left ~ ' Days Left' }}</b><br>
+<small style="color:#78350f">Unlimited customers • KES 1,500/month (instant M-Pesa auto-unlock).</small></div>
+<a class="btn-sm" style="background:{{ '#dc2626' if expired else '#16a34a' }};color:#fff;padding:9px 14px" href="/subscribe">{{ 'Pay KES 1,500' if expired else 'Renew' }}</a></div></div>"""
+
+ADMIN_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Admin: Businesses ({{ all_users|length }})</h2><a href="/" class="btn-sm">Back</a></div><hr>
+{% for b in all_users %}<div class="panel" style="border:1px solid #e2e8f0"><div class="top"><div><b>{{ b.biz }}</b> <span class="unit-tag" style="background:{{ '#16a34a' if b.expires_at >= today else '#dc2626' }}">EXP: {{ b.expires_at }}</span><br><small>{{ b.email }} • {{ b.cnt }} records</small></div>
+<a class="btn-sm" style="background:#dcfce7;color:#15803d" href="/admin/renew/{{ b.id }}?key={{ key }}">+30 Days</a></div></div>{% endfor %}</div>"""
+
+HIST_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Archived Past Months</h2><a href="/" class="btn-sm">Back</a></div><hr>
+{% for h in rows %}<div class="panel" style="border:1px solid #e2e8f0;margin-bottom:8px">
+<div class="top"><div><span class="unit-tag">{{ h.period }}</span> <b>{{ h.name }}</b> ({{ h.unit_id or '-' }})</div><b style="color:{{ '#16a34a' if h.st=='PAID' else '#dc2626' }}">{{ h.st }}</b></div>
+<div style="font-size:12px;color:#475569;margin-top:4px">Billed: KES {{ "{:,.0f}".format(h.c1 + h.c2) }} • Paid: <b style="color:#16a34a">KES {{ "{:,.0f}".format(h.paid) }}</b> • Unpaid: <b style="color:#dc2626">KES {{ "{:,.0f}".format(h.bal) }}</b>{% if h.mpesa_ref %} • Ref: {{ h.mpesa_ref }}{% endif %}</div></div>
+{% else %}<p>No archived months yet.</p>{% endfor %}</div>"""
+
+LAND_UI = """<div class="panel" style="text-align:center;padding:24px 16px">
   <span class="unit-tag" style="background:#16a34a">FREE 30-DAY TRIAL</span>
   <h1 style="margin:12px 0 8px;font-size:24px">PayNudge Kenya: Stop Chasing Late Payments Manually</h1>
   <p style="color:#475569;font-size:14px;line-height:1.5">PayNudge tracks unpaid rent, credit sales, and invoices, applies an automatic <b>3-day grace period</b>, and sends itemized <b>WhatsApp reminders & PNG receipts</b> in 1 tap.</p>
