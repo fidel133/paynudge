@@ -100,7 +100,7 @@ document.getElementById("q-btn")?.addEventListener("click", ()=>{ setTimeout(nex
 <div class="kpis"><div class="kpi"><small>Unpaid Bal</small><b style="color:#dc2626">KES {{ "{:,.0f}".format(unpaid_tot) }}</b></div>
 <div class="kpi"><small>Overdue</small><b style="color:#d97706">{{ over_cnt }} Clients</b></div>
 <div class="kpi"><small>Collected</small><b style="color:#16a34a">KES {{ "{:,.0f}".format(coll_tot) }}</b></div></div>
-{% if due_soon %}<div class="panel" style="background:#fffbeb;border:1px solid #fde68a;padding:10px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#b45309">Due Soon (Next 3 Days): {{ due_soon|length }}</b><span style="font-size:11px;color:#92400e;font-weight:700">Upcoming</span></div><small style="color:#78350f">{{ due_soon[0].name }} &mdash; KES {{ "{:,.0f}".format(due_soon[0].bal) }} ({{ "Due Today" if due_soon[0].days_to_due == 0 else "in " ~ due_soon[0].days_to_due ~ "d" }})</small><a class="wa-btn" style="background:#d97706;margin-top:6px" href="/wa/{{ due_soon[0].id }}">Send Friendly Nudge</a></div>{% endif %}
+{% if due_soon %}<div class="panel" style="background:#fffbeb;border:1px solid #fde68a;padding:10px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#b45309">Due Soon (Next 3 Days): {{ due_soon|length }}</b><span style="font-size:11px;color:#92400e;font-weight:700">Upcoming</span></div><small style="color:#78350f">{{ due_soon[0].name }} &mdash; KES {{ "{:,.0f}".format(due_soon[0].bal) }} ({{ "Due Today" if due_soon[0].due_in == 0 else "in " ~ due_soon[0].due_in ~ "d" }})</small><a class="wa-btn" style="background:#d97706;margin-top:6px" href="/wa/{{ due_soon[0].id }}">Send Friendly Nudge</a></div>{% endif %}
 <div class="panel"><form method="post"><div class="grid2">
 <input name="unit_id" placeholder="{{ u.id_lbl }}"><input name="name" placeholder="Client / Tenant Name" required>
 <input name="phone" placeholder="WhatsApp (07... or 254)" required><input name="due" type="date" required>
@@ -156,22 +156,6 @@ EDIT_UI = """<div class="panel"><div class="top"><h3 style="margin:0">Edit Recor
 <div><small>M-Pesa Code</small><input name="mpesa_ref" value="{{ r.mpesa_ref or '' }}"></div>
 </div><button class="btn-dark">Save Updates</button></form></div>"""
 
-PRO_BOX = """<div class="panel" style="background:{{ '#fef2f2' if expired else ('#fffbeb' if days_left <= 14 or u.plan != 'pro' else '#f0fdf4') }};border:1px solid {{ '#fecaca' if expired else ('#fde68a' if days_left <= 14 or u.plan != 'pro' else '#bbf7d0') }};padding:{{ '10px 12px' if (not expired and days_left > 14 and u.plan == 'pro') else '12px' }}">
-{% if not expired and days_left > 14 and u.plan == 'pro' %}
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <span style="font-size:12.5px;color:#166534"><b>&#10003; Pro Active</b> &middot; {{ days_left }}d left</span>
-    <a class="btn-sm" style="background:#16a34a;color:#fff;padding:5px 10px;font-size:11px;border-radius:6px" href="/subscribe">+30 Days</a>
-  </div>
-{% else %}
-  <div class="top">
-    <div>
-      <b style="color:{{ '#b91c1c' if expired else '#92400e' }}">{{ 'Subscription Expired — Renew Now' if expired else ('Free Trial: ' + (days_left|string) + 'd Left' if u.plan != 'pro' else 'Renew Soon: ' + (days_left|string) + 'd Left') }}</b><br>
-      <small style="color:#475569">{% if u.plan != 'pro' and not expired %}{{ recs|length }} of 8 free records used &middot; KES 1,500/mo unlimited{% else %}KES 1,500/month &middot; Stackable +30 days (M-Pesa auto-unlock){% endif %}</small>
-    </div>
-    <a class="btn-sm" style="background:{{ '#dc2626' if expired else '#16a34a' }};color:#fff;padding:8px 11px;border-radius:8px;white-space:nowrap" href="/subscribe">{{ 'Pay KES 1,500' if expired else ('Upgrade' if u.plan != 'pro' else '+30 Days') }}</a>
-  </div>
-{% endif %}
-</div>"""
 
 ADMIN_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Admin: Businesses ({{ all_users|length }})</h2><a href="/" class="btn-sm">Back</a></div><hr>
 {% for b in all_users %}<div class="panel" style="border:1px solid #e2e8f0"><div class="top"><div><b>{{ b.biz }}</b> <span class="unit-tag" style="background:{{ '#16a34a' if b.expires_at >= today else '#dc2626' }}">EXP: {{ b.expires_at }}</span><br><small>{{ b.email }} • {{ b.cnt }} records</small></div>
