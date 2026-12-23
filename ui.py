@@ -127,8 +127,8 @@ EDIT_UI = """<div class="panel"><div class="top"><h3 style="margin:0">Edit Recor
 
 PRO_BOX = """<div class="panel" style="background:{{ '#fef2f2' if expired else '#fffbeb' }};border:1px solid {{ '#fecaca' if expired else '#fcd34d' }}">
 <div class="top"><div><b>{{ 'Subscription Expired — Renew Now' if expired else 'Active Plan: ' ~ days_left ~ ' Days Left' }}</b><br>
-<small style="color:#78350f">Unlimited customers • KES 3,500/month (renews every 30 days via M-Pesa).</small></div>
-<a class="btn-sm" style="background:{{ '#dc2626' if expired else '#d97706' }};color:#fff" href="whatsapp://send?phone=254733500407&text=Hello%2C%20I%20want%20to%20renew%20{{ u.biz|urlencode }}%20({{ u.email|urlencode }})%20for%2030%20days%20(KES%203%2C500).%20M-Pesa%20Code%3A%20">{{ 'Pay KES 3,500' if expired else 'Renew' }}</a></div></div>"""
+<small style="color:#78350f">Unlimited customers • KES 3,500/month (instant M-Pesa auto-unlock).</small></div>
+<a class="btn-sm" style="background:{{ '#dc2626' if expired else '#16a34a' }};color:#fff;padding:9px 14px" href="/subscribe">{{ 'Pay KES 3,500' if expired else 'Renew' }}</a></div></div>"""
 
 ADMIN_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Admin: Businesses ({{ all_users|length }})</h2><a href="/" class="btn-sm">Back</a></div><hr>
 {% for b in all_users %}<div class="panel" style="border:1px solid #e2e8f0"><div class="top"><div><b>{{ b.biz }}</b> <span class="unit-tag" style="background:{{ '#16a34a' if b.expires_at >= today else '#dc2626' }}">EXP: {{ b.expires_at }}</span><br><small>{{ b.email }} • {{ b.cnt }} records</small></div>

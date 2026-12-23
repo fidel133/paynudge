@@ -226,6 +226,70 @@ def admin_renew(uid):
         c.commit()
     return redirect(url_for("admin_panel", key=key))
 
+def extend_user_30d(uid):
+    c = db()
+    u = c.execute("SELECT expires_at FROM users WHERE id=?", (uid,)).fetchone()
+    if u:
+        base = max(date.today(), date.fromisoformat(u["expires_at"])) if u["expires_at"] else date.today()
+        new_exp = (base + timedelta(days=30)).isoformat()
+        c.execute("UPDATE users SET plan='pro', expires_at=? WHERE id=?", (new_exp, uid))
+        c.commit()
+
+@app.route("/subscribe")
+@guard
+def subscribe():
+    import json, urllib.request
+    sk = os.environ.get("PAYSTACK_SECRET_KEY", "").strip()
+    c = db()
+    u = c.execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone()
+    if not sk:
+        return redirect(f"whatsapp://send?phone=254733500407&text=Hello%2C%20I%20want%20to%20renew%20{u['biz']}%20({u['email']})%20for%2030%20days%20(KES%203%2C500).")
+    ref = f"PN_{u['id']}_{int(datetime.now().timestamp())}"
+    cb = url_for("paystack_verify", _external=True)
+    payload = json.dumps({"email": u["email"], "amount": 350000, "currency": "KES", "reference": ref, "callback_url": cb, "metadata": {"uid": u["id"]}}).encode()
+    req = urllib.request.Request("https://paystack.co", data=payload, headers={"Authorization": f"Bearer {sk}", "Content-Type": "application/json"})
+    try:
+        res = json.loads(urllib.request.urlopen(req, timeout=15).read().decode())
+        if res.get("status"):
+            return redirect(res["data"]["authorization_url"])
+    except Exception as e:
+        flash(f"Payment init error: {e}")
+    return redirect(url_for("home"))
+
+@app.route("/paystack/verify")
+@guard
+def paystack_verify():
+    import json, urllib.request
+    sk = os.environ.get("PAYSTACK_SECRET_KEY", "").strip()
+    ref = request.args.get("reference", "").strip()
+    if sk and ref:
+        req = urllib.request.Request(f"https://paystack.co{ref}", headers={"Authorization": f"Bearer {sk}"})
+        try:
+            res = json.loads(urllib.request.urlopen(req, timeout=15).read().decode())
+            if res.get("status") and res["data"].get("status") == "success":
+                extend_user_30d(session["uid"])
+                flash("Payment confirmed! Your subscription is extended by +30 days.")
+                return redirect(url_for("home"))
+        except Exception:
+            pass
+    flash("Could not verify payment yet. If M-Pesa deducted funds, refresh in 10 seconds.")
+    return redirect(url_for("home"))
+
+@app.route("/paystack/webhook", methods=["POST"])
+def paystack_webhook():
+    import hashlib, hmac, json
+    sk = os.environ.get("PAYSTACK_SECRET_KEY", "").strip()
+    raw = request.get_data()
+    sig = request.headers.get("x-paystack-signature", "")
+    if not sk or hmac.new(sk.encode(), raw, hashlib.sha512).hexdigest() != sig:
+        return "Invalid signature", 401
+    event = json.loads(raw.decode())
+    if event.get("event") == "charge.success":
+        uid = event.get("data", {}).get("metadata", {}).get("uid")
+        if uid:
+            extend_user_30d(int(uid))
+    return "OK", 200
+
 if __name__ == "__main__":
     setup_db()
     app.run(host="0.0.0.0", port=5000, debug=True)
