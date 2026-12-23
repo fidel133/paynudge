@@ -343,3 +343,18 @@ def wa_rcpt(rid):
 if __name__ == "__main__":
     setup_db()
     app.run(host="0.0.0.0", port=5000, debug=True)
+
+@app.route("/bill/<int:rid>", methods=["POST"])
+@guard
+def add_bill(rid):
+    c = db()
+    u = c.execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone()
+    r = c.execute("SELECT * FROM records WHERE id=? AND uid=?", (rid, u["id"])).fetchone()
+    if r:
+        extra = request.form.get("extra", "").strip()
+        add_amt = float(extra) if extra else (float(r["c1"]) + float(r["c2"]))
+        new_due = r["due"] if extra else next_month_iso(r["due"])
+        c.execute("UPDATE records SET c1=c1+?, due=?, reminded_at='' WHERE id=?", (add_amt, new_due, rid))
+        c.commit()
+        flash(f"Added KES {add_amt:,.0f} bill to {r['name']}!")
+    return redirect(url_for("home"))
