@@ -59,15 +59,18 @@ def guard(fn):
 def register():
     if request.method == "POST":
         c, em = db(), request.form["email"].strip().lower()
-        n = NICHES.get(request.form["niche"], NICHES["custom"])
+        n = NICHES.get(request.form.get("niche", ""), NICHES["custom"])
         try:
             c.execute("INSERT INTO users (biz,owner_name,pay_info,id_lbl,c1_lbl,c2_lbl,email,pw_hash,plan,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                      (request.form["biz"].strip(), request.form.get("owner_name","").strip(), request.form["pay_info"].strip(), n["id_lbl"], n["c1"], n["c2"], em, generate_password_hash(request.form["pw"]), "trial", (date.today()+timedelta(days=30)).isoformat()))
+                      (request.form["biz"].strip(), request.form.get("owner_name","").strip(), request.form["pay_info"].strip(), n["id_lbl"], n["c1_lbl"], n["c2_lbl"], em, generate_password_hash(request.form["pw"]), "trial", (date.today()+timedelta(days=30)).isoformat()))
             c.commit()
             session.permanent, session["uid"] = True, c.execute("SELECT id FROM users WHERE email=?", (em,)).fetchone()["id"]
             return redirect(url_for("home"))
-        except sqlite3.IntegrityError:
-            flash("Email already exists.")
+        except Exception as e:
+            if "unique" in str(e).lower() or "duplicate" in str(e).lower() or "integrity" in str(e).lower():
+                flash("Email already exists. Please Sign In instead.")
+            else:
+                raise e
     opts = "".join(f'<option value="{k}">{v["label"]}</option>' for k, v in NICHES.items())
     return render_template_string(PAGE, content=REG_UI.format(opts=opts))
 
