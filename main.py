@@ -267,23 +267,18 @@ def extend_user_30d(uid):
 @app.route("/subscribe")
 @guard
 def subscribe():
-    import json, urllib.request
-    sk = os.environ.get("PAYSTACK_SECRET_KEY", "").strip()
+    admin_ph = os.environ.get("ADMIN_PHONE", "254733500407").strip()
     c = db()
     u = c.execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone()
-    if not sk:
-        return redirect(f"whatsapp://send?phone=254733500407&text=Hello%2C%20I%20want%20to%20renew%20{u['biz']}%20({u['email']})%20for%2030%20days%20(KES%203%2C500).")
-    ref = f"PN_{u['id']}_{int(datetime.now().timestamp())}"
-    cb = url_for("paystack_verify", _external=True)
-    payload = json.dumps({"email": u["email"], "amount": 350000, "currency": "KES", "reference": ref, "callback_url": cb, "metadata": {"uid": u["id"]}}).encode()
-    req = urllib.request.Request("https://paystack.co", data=payload, headers={"Authorization": f"Bearer {sk}", "Content-Type": "application/json"})
-    try:
-        res = json.loads(urllib.request.urlopen(req, timeout=15).read().decode())
-        if res.get("status"):
-            return redirect(res["data"]["authorization_url"])
-    except Exception as e:
-        flash(f"Payment init error: {e}")
-    return redirect(url_for("home"))
+    owner = u.get("owner_name") or "-"
+    msg = (
+        f"Hello! I have paid KES 3,500 to renew my PayNudge account for 30 days.\n"
+        f"• Name: {owner}\n"
+        f"• Business: {u['biz']}\n"
+        f"• Email: {u['email']}\n"
+        f"• M-Pesa Code: "
+    )
+    return redirect("https://https://whatsapp.com/send?" + urlencode({"phone": admin_ph, "text": msg}))
 
 @app.route("/paystack/verify")
 @guard
