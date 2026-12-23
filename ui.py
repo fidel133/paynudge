@@ -40,7 +40,7 @@ input,select{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:
   .rec{margin-bottom:0;padding:16px}
 }
 @media print{.no-print{display:none!important}}
-</style><meta name="google-site-verification" content="ToVep0g10BfMC0-LKR4HUpZ0Z0z7pxVD-mmF8qKEU8c" /><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://w3.org viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230f172a%27/%3E%3Ctext x=%2715%27 y=%2745%27 font-family=%27system-ui,sans-serif%27 font-weight=%27900%27 font-size=%2736%27 fill=%27%23ffffff%27%3EP%3C/text%3E%3Ccircle cx=%2747%27 cy=%2744%27 r=%2711%27 fill=%27%2316a34a%27/%3E%3Cpath d=%27M42 44l3.5 3.5L52 40.5%27 stroke=%27%23ffffff%27 stroke-width=%273%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://w3.org viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230f172a%27/%3E%3Ctext x=%2715%27 y=%2745%27 font-family=%27system-ui,sans-serif%27 font-weight=%27900%27 font-size=%2736%27 fill=%27%23ffffff%27%3EP%3C/text%3E%3Ccircle cx=%2747%27 cy=%2744%27 r=%2711%27 fill=%27%2316a34a%27/%3E%3Cpath d=%27M42 44l3.5 3.5L52 40.5%27 stroke=%27%23ffffff%27 stroke-width=%273%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E"></head><body><div class="app">
+</style><meta name="google-site-verification" content="ToVep0g10BfMC0-LKR4HUpZ0Z0z7pxVD-mmF8qKEU8c" /><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://w3.org viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230f172a%27/%3E%3Ctext x=%2715%27 y=%2745%27 font-family=%27system-ui,sans-serif%27 font-weight=%27900%27 font-size=%2736%27 fill=%27%23ffffff%27%3EP%3C/text%3E%3Ccircle cx=%2747%27 cy=%2744%27 r=%2711%27 fill=%27%2316a34a%27/%3E%3Cpath d=%27M42 44l3.5 3.5L52 40.5%27 stroke=%27%23ffffff%27 stroke-width=%273%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://w3.org viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230f172a%27/%3E%3Ctext x=%2715%27 y=%2745%27 font-family=%27system-ui,sans-serif%27 font-weight=%27900%27 font-size=%2736%27 fill=%27%23ffffff%27%3EP%3C/text%3E%3Ccircle cx=%2747%27 cy=%2744%27 r=%2711%27 fill=%27%2316a34a%27/%3E%3Cpath d=%27M42 44l3.5 3.5L52 40.5%27 stroke=%27%23ffffff%27 stroke-width=%273%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0f172a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head><body><div class="app">
 {% with ms = get_flashed_messages() %}{% for m in ms %}<div class="panel" style="background:#fee2e2;color:#991b1b">{{ m }}</div>{% endfor %}{% endwith %}
 {{ content|safe }}<footer style="text-align:center;font-size:12px;color:#64748b;margin:20px 0 10px;padding-top:12px;border-top:1px solid #e2e8f0">
   © 2026 <b>PayNudge Kenya</b>. All rights reserved. • 
@@ -81,7 +81,22 @@ DASH_UI = """<div class="top"><div><h2 style="margin:0">{{ u.biz }}</h2><small s
 <input name="new_pw" type="password" placeholder="New Password (Leave blank to keep)" style="margin-top:8px">
 <button class="btn-sm" style="width:100%;margin-top:8px;padding:9px">Save Changes</button></form>
 <form method="post" action="/reset-month"><button class="btn-sm" style="width:100%;margin-top:6px;padding:9px;background:#fef3c7;color:#92400e">Archive & Roll Over to Next Month</button></form></details>
-{% if next_over %}<div class="panel" style="background:#fef2f2;border:1px solid #fecaca"><div class="top"><div><b style="color:#b91c1c">Action Needed: {{ over_cnt }} Overdue</b><br><small>Next: {{ next_over.name }} (KES {{ "{:,.0f}".format(next_over.bal) }})</small></div><a class="wa-btn" style="margin:0;background:#dc2626" href="/wa/{{ next_over.id }}">Remind Next</a></div></div>{% endif %}
+{% if next_over %}<div class="panel" style="background:#fef2f2;border:1px solid #fecaca;padding:10px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#b91c1c">Action Needed: {{ over_cnt }} Overdue</b><span id="q-stat" style="font-size:11px;font-weight:700;color:#991b1b"></span></div><small id="q-info">{{ next_over.name }} (KES {{ "{:,.0f}".format(next_over.bal) }})</small><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><a id="q-btn" class="wa-btn" style="background:#dc2626;margin:0" href="/wa/{{ next_over.id }}">Send WhatsApp (1/{{ over_cnt }})</a><button type="button" onclick="nextQueue()" class="btn-sm" style="background:#fff;border:1px solid #fca5a5;color:#b91c1c;padding:8px">Skip to Next &rarr;</button></div></div>
+<script>
+const OVER_Q = [{% for r in recs if r.is_over %}{id:{{ r.id }},name:{{ r.name|tojson }},bal:{{ r.bal }}},{% endfor %}];
+let qIdx = 0;
+function renderQ(){
+  if(!OVER_Q.length) return;
+  const item = OVER_Q[qIdx % OVER_Q.length];
+  document.getElementById("q-stat").textContent = "Queue: " + ((qIdx % OVER_Q.length)+1) + " of " + OVER_Q.length;
+  document.getElementById("q-info").textContent = item.name + " (KES " + Number(item.bal).toLocaleString() + ")";
+  const btn = document.getElementById("q-btn");
+  btn.href = "/wa/" + item.id;
+  btn.textContent = "Send WhatsApp (" + ((qIdx % OVER_Q.length)+1) + "/" + OVER_Q.length + ")";
+}
+function nextQueue(){ qIdx++; renderQ(); }
+document.getElementById("q-btn")?.addEventListener("click", ()=>{ setTimeout(nextQueue, 600); });
+</script>{% endif %}
 <div class="kpis"><div class="kpi"><small>Unpaid Bal</small><b style="color:#dc2626">KES {{ "{:,.0f}".format(unpaid_tot) }}</b></div>
 <div class="kpi"><small>Overdue</small><b style="color:#d97706">{{ over_cnt }} Clients</b></div>
 <div class="kpi"><small>Collected</small><b style="color:#16a34a">KES {{ "{:,.0f}".format(coll_tot) }}</b></div></div>
@@ -102,7 +117,7 @@ DASH_UI = """<div class="top"><div><h2 style="margin:0">{{ u.biz }}</h2><small s
 {% if r.reminded_at %}<div style="font-size:10px;color:#16a34a;margin-top:3px">✓ Reminded {{ r.reminded_at }}</div>{% endif %}</div>
 <div><a class="wa-btn" href="/wa/{{ r.id }}">WhatsApp</a>
 <form method="post" action="/pay/{{ r.id }}"><input class="mini-in" name="amt" type="number" step="1" placeholder="Amt (blank=full)">
-<input class="mini-in" name="ref" placeholder="M-Pesa Code"><button class="btn-dark" style="margin:0;padding:7px;font-size:12px">Record Pay</button></form>
+<input class="mini-in" name="ref" placeholder="M-Pesa Code or Paste SMS" oninput="parseMpesa(this)"><button class="btn-dark" style="margin:0;padding:7px;font-size:12px">Record Pay</button></form>
 <div class="links">{% if r.paid > 0 %}<a href="/rcpt/{{ r.id }}" style="color:#16a34a">Receipt</a>{% endif %}<a href="/edit/{{ r.id }}" style="color:#4f46e5">Edit</a><a href="/export/{{ r.id }}" style="color:#0284c7">Statement</a><a href="/del/{{ r.id }}" style="color:#dc2626">Delete</a></div></div></div>
 {% else %}<div class="panel" style="grid-column:1/-1">No records found.</div>{% endfor %}</div>"""
 

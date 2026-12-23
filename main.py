@@ -29,6 +29,14 @@ else:
         _s.commit(); _s.close()
     except Exception: pass
 
+@app.route("/manifest.json")
+def manifest():
+    return Response('{"name":"PayNudge Kenya","short_name":"PayNudge","start_url":"/","display":"standalone","background_color":"#eef2f6","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=\'http://w3.org\' viewBox=\'0 0 192 192\'%3E%3Crect width=\'192\' height=\'192\' rx=\'36\' fill=\'%230f172a\'/%3E%3Ctext x=\'96\' y=\'128\' font-family=\'sans-serif\' font-size=\'100\' font-weight=\'bold\' fill=\'%23fff\' text-anchor=\'middle\'%3EP%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}', mimetype="application/manifest+json")
+
+@app.route("/sw.js")
+def sw():
+    return Response("self.addEventListener('fetch', e => {});", mimetype="application/javascript")
+
 @app.route("/health")
 def health(): return "OK", 200
 app.secret_key = os.environ.get("SECRET_KEY", "emolga-paynudge-secret")
