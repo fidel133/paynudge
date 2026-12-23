@@ -93,10 +93,13 @@ def history_view():
     return render_template_string(PAGE, content=render_template_string(HIST_UI, rows=rows))
 
 @app.route("/robots.txt")
-def robots(): return Response("User-agent: *\nAllow: /\nSitemap: https://onrender.com", mimetype="text/plain")
+def robots():
+    return Response("User-agent: *\nAllow: /\nSitemap: https://https://onrender.com/sitemap.xml", mimetype="text/plain")
 
 @app.route("/sitemap.xml")
-def sitemap(): return Response("<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://sitemaps.org\"><url><loc>https://onrender.com</loc></url><url><loc>https://onrender.com</loc></url><url><loc>https://onrender.com</loc></url></urlset>", mimetype="application/xml")
+def sitemap():
+    xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://https://onrender.com/</loc></url><url><loc>https://https://onrender.com/register</loc></url><url><loc>https://https://onrender.com/login</loc></url></urlset>'
+    return Response(xml, mimetype="application/xml")
 
 @app.route("/", methods=["GET", "POST"])
 def home():
