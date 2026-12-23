@@ -52,14 +52,14 @@ def db():
 def setup_db():
     c = db() if False else (PgConn(DATABASE_URL) if DATABASE_URL else sqlite3.connect(DB_FILE))
     if DATABASE_URL:
-        c.execute("CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY, biz TEXT NOT NULL, pay_info TEXT DEFAULT '', id_lbl TEXT DEFAULT 'House / Unit', grace_days INTEGER DEFAULT 3, c1_lbl TEXT DEFAULT 'Rent', c2_lbl TEXT DEFAULT 'Water Bill', email TEXT UNIQUE NOT NULL, pw_hash TEXT NOT NULL, plan TEXT DEFAULT 'trial', expires_at TEXT DEFAULT '')")
+        c.execute("CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY, biz TEXT NOT NULL, owner_name TEXT DEFAULT '', pay_info TEXT DEFAULT '', id_lbl TEXT DEFAULT 'House / Unit', grace_days INTEGER DEFAULT 3, c1_lbl TEXT DEFAULT 'Rent', c2_lbl TEXT DEFAULT 'Water Bill', email TEXT UNIQUE NOT NULL, pw_hash TEXT NOT NULL, plan TEXT DEFAULT 'trial', expires_at TEXT DEFAULT '')")
         c.execute("CREATE TABLE IF NOT EXISTS records (id SERIAL PRIMARY KEY, uid INTEGER NOT NULL, unit_id TEXT, name TEXT NOT NULL, phone TEXT NOT NULL, c1 REAL DEFAULT 0, c2 REAL DEFAULT 0, paid REAL DEFAULT 0, due TEXT NOT NULL, mpesa_ref TEXT DEFAULT '', paid_date TEXT DEFAULT '', reminded_at TEXT DEFAULT '')")
         c.execute("CREATE TABLE IF NOT EXISTS history (id SERIAL PRIMARY KEY, uid INTEGER NOT NULL, period TEXT NOT NULL, unit_id TEXT, name TEXT NOT NULL, c1 REAL, c2 REAL, paid REAL, bal REAL, due TEXT, mpesa_ref TEXT, st TEXT)")
         c.execute("CREATE INDEX IF NOT EXISTS idx_rec_uid ON records(uid)")
         c.execute("CREATE INDEX IF NOT EXISTS idx_hist_uid ON history(uid)")
     else:
         c.executescript("""
-            CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, biz TEXT NOT NULL, pay_info TEXT DEFAULT '', id_lbl TEXT DEFAULT 'House / Unit', grace_days INTEGER DEFAULT 3, c1_lbl TEXT DEFAULT 'Rent', c2_lbl TEXT DEFAULT 'Water Bill', email TEXT UNIQUE NOT NULL, pw_hash TEXT NOT NULL, plan TEXT DEFAULT 'trial', expires_at TEXT DEFAULT '');
+            CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, biz TEXT NOT NULL, owner_name TEXT DEFAULT '', pay_info TEXT DEFAULT '', id_lbl TEXT DEFAULT 'House / Unit', grace_days INTEGER DEFAULT 3, c1_lbl TEXT DEFAULT 'Rent', c2_lbl TEXT DEFAULT 'Water Bill', email TEXT UNIQUE NOT NULL, pw_hash TEXT NOT NULL, plan TEXT DEFAULT 'trial', expires_at TEXT DEFAULT '');
             CREATE TABLE IF NOT EXISTS records (id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, unit_id TEXT, name TEXT NOT NULL, phone TEXT NOT NULL, c1 REAL DEFAULT 0, c2 REAL DEFAULT 0, paid REAL DEFAULT 0, due TEXT NOT NULL, mpesa_ref TEXT DEFAULT '', paid_date TEXT DEFAULT '', reminded_at TEXT DEFAULT '');
             CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, period TEXT NOT NULL, unit_id TEXT, name TEXT NOT NULL, c1 REAL, c2 REAL, paid REAL, bal REAL, due TEXT, mpesa_ref TEXT, st TEXT);
             CREATE INDEX IF NOT EXISTS idx_rec_uid ON records(uid);

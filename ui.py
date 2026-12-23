@@ -45,7 +45,7 @@ input,select{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:
 {{ content|safe }}</div></body></html>"""
 
 REG_UI = """<div class="panel"><h2>Create Business Account</h2><form method="post">
-<p><input name="biz" placeholder="Business Name (e.g. Emolga)" required></p>
+<p><input name="owner_name" placeholder="Your Full Name" required></p><p><input name="biz" placeholder="Business Name (e.g. Emolga)" required></p>
 <p><select name="niche" required><option value="" disabled selected>-- Select Business Niche --</option>{opts}</select></p>
 <p><input name="pay_info" placeholder="Where Payment Is Made (e.g. Paybill: 60400800)"></p>
 <p><input type="email" name="email" placeholder="Email Address" required></p>

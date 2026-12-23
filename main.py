@@ -10,6 +10,24 @@ from ui import ADMIN_UI, DASH_UI, EDIT_UI, EXP_UI, HIST_UI, LAND_UI, LOG_UI, PAG
 
 app = Flask(__name__)
 setup_db()
+try:
+    _c = db()
+except Exception:
+    pass
+from storage import DATABASE_URL, PgConn, DB_FILE
+import sqlite3 as _sq
+if DATABASE_URL:
+    try:
+        _p = PgConn(DATABASE_URL)
+        _p.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS owner_name TEXT DEFAULT ''")
+        _p.close()
+    except Exception: pass
+else:
+    try:
+        _s = _sq.connect(DB_FILE)
+        _s.execute("ALTER TABLE users ADD COLUMN owner_name TEXT DEFAULT ''")
+        _s.commit(); _s.close()
+    except Exception: pass
 
 @app.route("/health")
 def health(): return "OK", 200
@@ -43,8 +61,8 @@ def register():
         c, em = db(), request.form["email"].strip().lower()
         n = NICHES.get(request.form["niche"], NICHES["custom"])
         try:
-            c.execute("INSERT INTO users (biz,pay_info,id_lbl,c1_lbl,c2_lbl,email,pw_hash,plan,expires_at) VALUES (?,?,?,?,?,?,?,?,?)",
-                      (request.form["biz"].strip(), request.form["pay_info"].strip(), n["id_lbl"], n["c1"], n["c2"], em, generate_password_hash(request.form["pw"]), "trial", (date.today()+timedelta(days=30)).isoformat()))
+            c.execute("INSERT INTO users (biz,owner_name,pay_info,id_lbl,c1_lbl,c2_lbl,email,pw_hash,plan,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                      (request.form["biz"].strip(), request.form.get("owner_name","").strip(), request.form["pay_info"].strip(), n["id_lbl"], n["c1"], n["c2"], em, generate_password_hash(request.form["pw"]), "trial", (date.today()+timedelta(days=30)).isoformat()))
             c.commit()
             session.permanent, session["uid"] = True, c.execute("SELECT id FROM users WHERE email=?", (em,)).fetchone()["id"]
             return redirect(url_for("home"))
@@ -73,7 +91,7 @@ def logout():
 def settings():
     c = db()
     c.execute("UPDATE users SET biz=?,pay_info=?,id_lbl=?,grace_days=?,c1_lbl=?,c2_lbl=? WHERE id=?",
-              (request.form["biz"].strip(), request.form["pay_info"].strip(), request.form["id_lbl"].strip(),
+              (request.form["biz"].strip(), request.form.get("owner_name","").strip(), request.form["pay_info"].strip(), request.form["id_lbl"].strip(),
                int(request.form["grace_days"]), request.form["c1_lbl"].strip(), request.form["c2_lbl"].strip(), session["uid"]))
     if request.form.get("new_pw"):
         c.execute("UPDATE users SET pw_hash=? WHERE id=?", (generate_password_hash(request.form["new_pw"]), session["uid"]))
