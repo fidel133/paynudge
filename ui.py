@@ -24,7 +24,7 @@ input,select{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:
 .links{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
 .links a{background:#f1f5f9;padding:5px 4px;border-radius:6px;text-align:center;font-size:11px;text-decoration:none;font-weight:600}
 @media print{.no-print{display:none!important}}
-</style></head><body><div class="app">
+</style><meta name="google-site-verification" content="ToVep0g10BfMC0-LKR4HUpZ0Z0z7pxVD-mmF8qKEU8c" /></head><body><div class="app">
 {% with ms = get_flashed_messages() %}{% for m in ms %}<div class="panel" style="background:#fee2e2;color:#991b1b">{{ m }}</div>{% endfor %}{% endwith %}
 {{ content|safe }}</div></body></html>"""
 
