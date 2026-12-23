@@ -326,19 +326,3 @@ EDIT_UI = """<div class="panel"><div class="top"><h3 style="margin:0">Edit Recor
 <div><small>M-Pesa Code</small><input name="mpesa_ref" value="{{ r.mpesa_ref or '' }}"></div>
 </div><button class="btn-dark">Save Updates</button></form></div>"""
 
-PRO_BOX = """<div class="panel" style="background:{{ '#fef2f2' if expired else '#fffbeb' }};border:1px solid {{ '#fecaca' if expired else '#fcd34d' }}">
-<div class="top"><div><b>{{ 'Subscription Expired — Renew Now' if expired else 'Active Plan: ' ~ days_left ~ ' Days Left' }}</b><br>
-<small style="color:#78350f">Unlimited customers • KES 1,500/month (instant M-Pesa auto-unlock).</small></div>
-<a class="btn-sm" style="background:{{ '#dc2626' if expired else '#16a34a' }};color:#fff;padding:9px 14px" href="/subscribe">{{ 'Pay KES 1,500' if expired else 'Renew' }}</a></div></div>"""
-
-ADMIN_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Admin: Businesses ({{ all_users|length }})</h2><a href="/" class="btn-sm">Back</a></div><hr>
-{% for b in all_users %}<div class="panel" style="border:1px solid #e2e8f0"><div class="top"><div><b>{{ b.biz }}</b> <span class="unit-tag" style="background:{{ '#16a34a' if b.expires_at >= today else '#dc2626' }}">EXP: {{ b.expires_at }}</span><br><small>{{ b.email }} • {{ b.cnt }} records</small></div>
-<a class="btn-sm" style="background:#dcfce7;color:#15803d" href="/admin/renew/{{ b.id }}?key={{ key }}">+30 Days</a></div></div>{% endfor %}</div>"""
-
-HIST_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Archived Past Months</h2><a href="/" class="btn-sm">Back</a></div><hr>
-{% for h in rows %}<div class="panel" style="border:1px solid #e2e8f0;margin-bottom:8px">
-<div class="top"><div><span class="unit-tag">{{ h.period }}</span> <b>{{ h.name }}</b> ({{ h.unit_id or '-' }})</div><b style="color:{{ '#16a34a' if h.st=='PAID' else '#dc2626' }}">{{ h.st }}</b></div>
-<div style="font-size:12px;color:#475569;margin-top:4px">Billed: KES {{ "{:,.0f}".format(h.c1 + h.c2) }} • Paid: <b style="color:#16a34a">KES {{ "{:,.0f}".format(h.paid) }}</b> • Unpaid: <b style="color:#dc2626">KES {{ "{:,.0f}".format(h.bal) }}</b>{% if h.mpesa_ref %} • Ref: {{ h.mpesa_ref }}{% endif %}</div></div>
-{% else %}<p>No archived months yet.</p>{% endfor %}</div>"""
-
-
