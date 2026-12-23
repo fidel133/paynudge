@@ -96,7 +96,7 @@ def logout():
 @guard
 def settings():
     c = db()
-    c.execute("UPDATE users SET biz=?,pay_info=?,id_lbl=?,grace_days=?,c1_lbl=?,c2_lbl=? WHERE id=?",
+    c.execute("UPDATE users SET biz=?,owner_name=?,pay_info=?,id_lbl=?,grace_days=?,c1_lbl=?,c2_lbl=? WHERE id=?",
               (request.form["biz"].strip(), request.form.get("owner_name","").strip(), request.form["pay_info"].strip(), request.form["id_lbl"].strip(),
                int(request.form["grace_days"]), request.form["c1_lbl"].strip(), request.form["c2_lbl"].strip(), session["uid"]))
     if request.form.get("new_pw"):
