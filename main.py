@@ -254,6 +254,7 @@ def wa_go(rid):
     due_m = ", ".join(m["lbl"] for m in ms if m["st"]!="PAID") or "None"
     m_line = f"\n• Paid Months: {paid_m}\n• Unpaid Months: {due_m}"
     pay_line = f"\nPay via: {u['pay_info']}. Thank you." if u["pay_info"] else "\nThank you."
+    pay_line += "" if u["plan"] == "pro" else "\n\n— Sent via PayNudge Kenya (https://paynudge-h8aq.onrender.com)"
     msg = (
         f"Hello {r['name']} ({u['id_lbl']}: {r['unit_id'] or '-'}), reminder from {u['biz']}:\n"
         f"• {u['c1_lbl']}: KES {float(r['c1']):,.0f}\n"
