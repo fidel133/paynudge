@@ -86,3 +86,36 @@ def enrich(r, u):
     elif today > due: st, badge, pill_bg, pill_fg = "UNPAID", f"GRACE ({(cutoff - today).days}D LEFT)", "#fef3c7", "#b45309"
     else: st, badge, pill_bg, pill_fg = "UNPAID", f"DUE IN {(due - today).days} DAYS", "#dbeafe", "#1d4ed8"
     return {**dict(r), "tot": tot, "bal": bal, "st": st, "badge": badge, "pill_bg": pill_bg, "pill_fg": pill_fg}
+
+def month_ledger(r, u):
+    M_NAMES = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"]
+    due = date.fromisoformat(r["due"])
+    today = date.today()
+    rate = float(r["c1"]) + float(r["c2"])
+    pool = float(r["paid"])
+    grace = int(u["grace_days"])
+    if rate <= 0:
+        return []
+    start_idx = due.year * 12 + (due.month - 1)
+    curr_idx = today.year * 12 + (today.month - 1)
+    paid_months = int(pool // rate)
+    end_idx = max(curr_idx, start_idx + paid_months - (1 if pool % rate == 0 and paid_months > 0 else 0))
+    end_idx = min(end_idx, start_idx + 11)
+    items = []
+    for idx in range(start_idx, end_idx + 1):
+        y, m0 = divmod(idx, 12)
+        m = m0 + 1
+        lbl = f"{M_NAMES[m0]} '{str(y)[2:]}"
+        last_d = [31, 29 if (y%4==0 and (y%100!=0 or y%400==0)) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m0]
+        m_due = date(y, m, min(due.day, last_d))
+        if pool >= rate - 0.01:
+            items.append({"lbl": lbl, "st": "PAID", "bg": "#dcfce7", "fg": "#15803d"})
+            pool -= rate
+        elif pool > 0:
+            items.append({"lbl": lbl, "st": "PART", "bg": "#fef3c7", "fg": "#b45309"})
+            pool = 0
+        elif today > m_due + timedelta(days=grace):
+            items.append({"lbl": lbl, "st": "OVERDUE", "bg": "#fee2e2", "fg": "#b91c1c"})
+        else:
+            items.append({"lbl": lbl, "st": "DUE", "bg": "#e2e8f0", "fg": "#475569"})
+    return items

@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 from flask import Flask, Response, flash, g, redirect, render_template_string, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 from config import NICHES
-from storage import db, enrich, ensure_history, next_month_iso, setup_db
+from storage import db, enrich, ensure_history, month_ledger, next_month_iso, setup_db
 from ui import ADMIN_UI, DASH_UI, EDIT_UI, EXP_UI, HIST_UI, LAND_UI, LOG_UI, PAGE, PRO_BOX, REG_UI
 
 app = Flask(__name__)
@@ -148,7 +148,7 @@ def home():
         c.commit()
         return redirect(url_for("home"))
     q, tab = request.args.get("q", "").strip().lower(), request.args.get("tab", "all")
-    recs = [enrich(r, u) for r in c.execute("SELECT * FROM records WHERE uid=? ORDER BY due ASC", (u["id"],)).fetchall()]
+    recs = [{**enrich(r, u), "months": month_ledger(r, u)} for r in c.execute("SELECT * FROM records WHERE uid=? ORDER BY due ASC", (u["id"],)).fetchall()]
     unpaid_tot, over_cnt, coll_tot = sum(r["bal"] for r in recs if r["bal"] > 0), sum(1 for r in recs if r["st"] == "OVERDUE"), sum(float(r["paid"]) for r in recs)
     if q: recs = [r for r in recs if q in r["name"].lower() or q in (r["unit_id"] or "").lower() or q in (r["mpesa_ref"] or "").lower()]
     if tab == "overdue": recs = [r for r in recs if r["st"] == "OVERDUE"]
@@ -220,13 +220,17 @@ def wa_go(rid):
     c.execute("UPDATE records SET reminded_at=? WHERE id=?", (datetime.now().strftime("%d %b %H:%M"), rid))
     c.commit()
     info = enrich(r, u)
+    ms = month_ledger(r, u)
+    paid_m = ", ".join(m["lbl"] for m in ms if m["st"]=="PAID") or "None"
+    due_m = ", ".join(m["lbl"] for m in ms if m["st"]!="PAID") or "None"
+    m_line = f"\n• Paid Months: {paid_m}\n• Unpaid Months: {due_m}"
     pay_line = f"\nPay via: {u['pay_info']}. Thank you." if u["pay_info"] else "\nThank you."
     msg = (
         f"Hello {r['name']} ({u['id_lbl']}: {r['unit_id'] or '-'}), reminder from {u['biz']}:\n"
         f"• {u['c1_lbl']}: KES {float(r['c1']):,.0f}\n"
         f"• {u['c2_lbl']}: KES {float(r['c2']):,.0f}\n"
         f"• Paid: KES {float(r['paid']):,.0f}\n"
-        f"Balance Due: KES {info['bal']:,.0f} (Due: {r['due']})."
+        f"Balance Due: KES {info['bal']:,.0f} (Due: {r['due']}).{m_line}"
         f"{pay_line}"
     )
     phone = "".join(filter(str.isdigit, r["phone"]))
