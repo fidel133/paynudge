@@ -297,7 +297,7 @@ def admin_renew(uid):
     key = request.args.get("key", "")
     if key != os.environ.get("ADMIN_KEY", "emolga2026"): return "Unauthorized", 403
     c = db()
-    u = c.execute("SELECT expires_at FROM users WHERE id=?", (u["id"],)).fetchone()
+    u = c.execute("SELECT expires_at FROM users WHERE id=?", (uid,)).fetchone()
     if u:
         base = max(date.today(), date.fromisoformat(u["expires_at"])) if u["expires_at"] else date.today()
         new_exp = (base + timedelta(days=30)).isoformat()
@@ -307,7 +307,7 @@ def admin_renew(uid):
 
 def extend_user_30d(uid):
     c = db()
-    u = c.execute("SELECT expires_at FROM users WHERE id=?", (u["id"],)).fetchone()
+    u = c.execute("SELECT expires_at FROM users WHERE id=?", (uid,)).fetchone()
     if u:
         base = max(date.today(), date.fromisoformat(u["expires_at"])) if u["expires_at"] else date.today()
         new_exp = (base + timedelta(days=30)).isoformat()
@@ -317,7 +317,7 @@ def extend_user_30d(uid):
 def activate_plan(uid, pk):
     if pk not in ("lite", "standard", "pro", "agency"): pk = "pro"
     c = db()
-    u = c.execute("SELECT expires_at FROM users WHERE id=?", (u["id"],)).fetchone()
+    u = c.execute("SELECT expires_at FROM users WHERE id=?", (uid,)).fetchone()
     if not u: return
     base = max(date.today(), date.fromisoformat(u["expires_at"])) if u["expires_at"] else date.today()
     c.execute("UPDATE users SET plan=?, expires_at=? WHERE id=?", (pk, (base + timedelta(days=30)).isoformat(), uid))
