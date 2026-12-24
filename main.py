@@ -189,7 +189,11 @@ def home():
     if tab == "overdue": recs = [r for r in recs if r["st"] == "OVERDUE"]
     elif tab == "unpaid": recs = [r for r in recs if r["bal"] > 0]
     elif tab == "paid": recs = [r for r in recs if r["bal"] <= 0]
-    banner = render_template_string(PRO_BOX, u=u, days_left=max(days_left,0), expired=expired, p_info=p_info, cur_cnt=cur_cnt)
+    grp = request.args.get("grp", "").strip()
+    groups = sorted({(r["unit_id"].split("-")[0].split("/")[0].strip()) for r in recs if r.get("unit_id") and ("-" in r["unit_id"] or "/" in r["unit_id"])})
+    if grp and plan_key == "agency":
+        recs = [r for r in recs if (r.get("unit_id") or "").startswith(grp)]
+    banner = render_template_string(PRO_BOX, u=u, days_left=max(days_left,0), expired=expired, p_info=p_info, cur_cnt=cur_cnt, plan_key=plan_key, groups=groups, grp=grp)
     next_over = next((r for r in recs if r["st"] == "OVERDUE" and not r["reminded_at"]), next((r for r in recs if r["st"] == "OVERDUE"), None))
     body = banner + render_template_string(DASH_UI, u=u, recs=recs, q=q, tab=tab, unpaid_tot=unpaid_tot, over_cnt=over_cnt, coll_tot=coll_tot, next_over=next_over)
     return render_template_string(PAGE, content=body)
