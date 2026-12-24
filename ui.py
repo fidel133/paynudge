@@ -331,7 +331,7 @@ PRO_BOX = """<div class="panel" style="background:#f8fafc;border:1px solid #cbd5
 <div class="top"><b>{{ p_info['name'] }}</b><span class="unit-tag" style="background:{{ '#dc2626' if expired else '#0f172a' }}">{{ cur_cnt }} / {{ 'Unlimited' if p_info['max_units'] > 9000 else p_info['max_units'] }} Units</span></div>
 <div style="font-size:12px;margin:4px 0 8px;color:{{ '#dc2626' if expired else '#475569' }}">{% if expired %}<b>EXPIRED — Pick a plan below to unlock</b>{% else %}<b>{{ days_left }} days left</b> (Exp: {{ u['expires_at'] }}){% endif %}</div>
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center">
-<a href="/paystack/init/lite" class="btn-sm" style="background:#dcfce7;color:#15803d;padding:8px 4px;border-radius:8px;text-decoration:none"><b>KES 400</b><br><small>1–6 units</small></a>
-<a href="/paystack/init/standard" class="btn-sm" style="background:#dbeafe;color:#1d4ed8;padding:8px 4px;border-radius:8px;text-decoration:none"><b>KES 900</b><br><small>7–20 units</small></a>
-<a href="/paystack/init/pro" class="btn-sm" style="background:#fef3c7;color:#b45309;padding:8px 4px;border-radius:8px;text-decoration:none"><b>KES 1,500</b><br><small>Unlimited</small></a>
-</div><div style="font-size:11px;color:#64748b;margin-top:6px;text-align:center">Pay via Paystack (M-Pesa / Card) &middot; <a href="/subscribe?plan=lite">Manual M-Pesa</a></div></div>"""
+<a href="/subscribe?plan=lite" class="btn-sm" style="background:#dcfce7;color:#15803d;padding:8px 4px;border-radius:8px;text-decoration:none"><b>KES 400</b><br><small>1–6 units</small></a>
+<a href="/subscribe?plan=standard" class="btn-sm" style="background:#dbeafe;color:#1d4ed8;padding:8px 4px;border-radius:8px;text-decoration:none"><b>KES 900</b><br><small>7–20 units</small></a>
+<a href="/subscribe?plan=pro" class="btn-sm" style="background:#fef3c7;color:#b45309;padding:8px 4px;border-radius:8px;text-decoration:none"><b>KES 1,500</b><br><small>Unlimited</small></a>
+</div><div style="font-size:11px;color:#64748b;margin-top:6px;text-align:center">Pay via M-Pesa &amp; confirm on WhatsApp for instant unlock</div></div>"""
