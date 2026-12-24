@@ -167,9 +167,9 @@ def home():
     u = c.execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone()
     plan_key, p_info, exp_str, days_left, expired = get_plan_info(u)
     if expired and u["plan"] != "expired":
-        c.execute("UPDATE users SET plan='expired' WHERE id=?", (uid,))
+        c.execute("UPDATE users SET plan='expired' WHERE id=?", (u["id"],))
         c.commit()
-    cur_cnt = c.execute("SELECT COUNT(*) as cnt FROM records WHERE user_id=?", (uid,)).fetchone()["cnt"]
+    cur_cnt = c.execute("SELECT COUNT(*) as cnt FROM records WHERE user_id=?", (u["id"],)).fetchone()["cnt"]
     if request.method == "POST":
         if expired:
             flash("Your cycle ended. Pick a plan above (from KES 400) to unlock!")
@@ -293,7 +293,7 @@ def admin_renew(uid):
     key = request.args.get("key", "")
     if key != os.environ.get("ADMIN_KEY", "emolga2026"): return "Unauthorized", 403
     c = db()
-    u = c.execute("SELECT expires_at FROM users WHERE id=?", (uid,)).fetchone()
+    u = c.execute("SELECT expires_at FROM users WHERE id=?", (u["id"],)).fetchone()
     if u:
         base = max(date.today(), date.fromisoformat(u["expires_at"])) if u["expires_at"] else date.today()
         new_exp = (base + timedelta(days=30)).isoformat()
@@ -303,7 +303,7 @@ def admin_renew(uid):
 
 def extend_user_30d(uid):
     c = db()
-    u = c.execute("SELECT expires_at FROM users WHERE id=?", (uid,)).fetchone()
+    u = c.execute("SELECT expires_at FROM users WHERE id=?", (u["id"],)).fetchone()
     if u:
         base = max(date.today(), date.fromisoformat(u["expires_at"])) if u["expires_at"] else date.today()
         new_exp = (base + timedelta(days=30)).isoformat()
@@ -313,7 +313,7 @@ def extend_user_30d(uid):
 def activate_plan(uid, pk):
     if pk not in ("lite", "standard", "pro"): pk = "pro"
     c = db()
-    u = c.execute("SELECT expires_at FROM users WHERE id=?", (uid,)).fetchone()
+    u = c.execute("SELECT expires_at FROM users WHERE id=?", (u["id"],)).fetchone()
     if not u: return
     base = max(date.today(), date.fromisoformat(u["expires_at"])) if u["expires_at"] else date.today()
     c.execute("UPDATE users SET plan=?, expires_at=? WHERE id=?", (pk, (base + timedelta(days=30)).isoformat(), uid))
@@ -332,8 +332,8 @@ def paystack_init(pk):
     if pk not in ("lite", "standard", "pro"): return redirect(url_for("home"))
     uid = session["uid"]
     c = db()
-    u = c.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
-    cnt = c.execute("SELECT COUNT(*) as cnt FROM records WHERE user_id=?", (uid,)).fetchone()["cnt"]
+    u = c.execute("SELECT * FROM users WHERE id=?", (u["id"],)).fetchone()
+    cnt = c.execute("SELECT COUNT(*) as cnt FROM records WHERE user_id=?", (u["id"],)).fetchone()["cnt"]
     plan = PLANS[pk]
     if cnt > plan["max_units"]:
         flash(f"You have {cnt} units. {plan['name']} only allows up to {plan['max_units']} units—pick a higher plan.")
