@@ -169,7 +169,7 @@ def home():
     if expired and u["plan"] != "expired":
         c.execute("UPDATE users SET plan='expired' WHERE id=?", (u["id"],))
         c.commit()
-    cur_cnt = c.execute("SELECT COUNT(*) as cnt FROM records WHERE user_id=?", (u["id"],)).fetchone()["cnt"]
+    cur_cnt = c.execute("SELECT COUNT(*) as cnt FROM records WHERE uid=?", (u["id"],)).fetchone()["cnt"]
     if request.method == "POST":
         if expired:
             flash("Your cycle ended. Pick a plan above (from KES 400) to unlock!")
@@ -333,7 +333,7 @@ def paystack_init(pk):
     uid = session["uid"]
     c = db()
     u = c.execute("SELECT * FROM users WHERE id=?", (u["id"],)).fetchone()
-    cnt = c.execute("SELECT COUNT(*) as cnt FROM records WHERE user_id=?", (u["id"],)).fetchone()["cnt"]
+    cnt = c.execute("SELECT COUNT(*) as cnt FROM records WHERE uid=?", (u["id"],)).fetchone()["cnt"]
     plan = PLANS[pk]
     if cnt > plan["max_units"]:
         flash(f"You have {cnt} units. {plan['name']} only allows up to {plan['max_units']} units—pick a higher plan.")
@@ -378,7 +378,7 @@ def subscribe():
     plan = PLANS[pk]
     admin_ph = os.environ.get("ADMIN_PHONE", "254733500407").strip()
     c = db()
-    cnt = c.execute("SELECT COUNT(*) as cnt FROM records WHERE user_id=?", (session["uid"],)).fetchone()["cnt"]
+    cnt = c.execute("SELECT COUNT(*) as cnt FROM records WHERE uid=?", (session["uid"],)).fetchone()["cnt"]
     if cnt > plan["max_units"]:
         flash(f"You have {cnt} units. {plan['name']} only covers up to {plan['max_units']} units—please select a higher plan.")
         return redirect(url_for("home"))
