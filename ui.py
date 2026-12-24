@@ -334,4 +334,4 @@ PRO_BOX = """<div class="panel" style="background:#f8fafc;border:1px solid #cbd5
 <a href="/subscribe?plan=lite" class="btn-sm" style="background:#dcfce7;color:#15803d;padding:8px 4px;border-radius:8px;text-decoration:none"><b>KES 400</b><br><small>1–6 units</small></a>
 <a href="/subscribe?plan=standard" class="btn-sm" style="background:#dbeafe;color:#1d4ed8;padding:8px 4px;border-radius:8px;text-decoration:none"><b>KES 900</b><br><small>7–20 units</small></a>
 <a href="/subscribe?plan=pro" class="btn-sm" style="background:#fef3c7;color:#b45309;padding:8px 4px;border-radius:8px;text-decoration:none"><b>KES 1,500</b><br><small>Unlimited</small></a>
-</div><div style="font-size:11px;color:#64748b;margin-top:6px;text-align:center">Pay via M-Pesa &amp; confirm on WhatsApp for instant unlock</div></div>"""
+</div><div style="font-size:11px;color:#64748b;margin-top:6px;text-align:center">Send M-Pesa to <b>0733500407</b>, then tap a plan above to confirm on WhatsApp</div></div>"""

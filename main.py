@@ -374,9 +374,14 @@ def paystack_webhook():
 @guard
 def subscribe():
     pk = request.args.get("plan", "lite")
-    plan = PLANS.get(pk, PLANS["lite"])
+    if pk not in ("lite", "standard", "pro"): pk = "lite"
+    plan = PLANS[pk]
     admin_ph = os.environ.get("ADMIN_PHONE", "254733500407").strip()
     c = db()
+    cnt = c.execute("SELECT COUNT(*) as cnt FROM records WHERE user_id=?", (session["uid"],)).fetchone()["cnt"]
+    if cnt > plan["max_units"]:
+        flash(f"You have {cnt} units. {plan['name']} only covers up to {plan['max_units']} units—please select a higher plan.")
+        return redirect(url_for("home"))
     u = c.execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone()
     owner = dict(u).get("owner_name") or "-"
     msg = f"Hello! Activate {plan['name']} (KES {plan['price']}/mo, max {plan['max_units']} units).\n- Name: {owner}\n- Business: {u['biz']}\n- Email: {u['email']}\n- M-Pesa code: "
