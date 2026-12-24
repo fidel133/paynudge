@@ -109,7 +109,7 @@ document.getElementById("q-btn")?.addEventListener("click", ()=>{ setTimeout(nex
 <form method="get"><input name="tab" type="hidden" value="{{ tab }}"><input name="q" value="{{ q }}" placeholder="Search by name, {{ u.id_lbl }} or M-Pesa code..."></form>
 <div class="tabs">{% for k, lbl in [('all','All'),('overdue','Overdue'),('unpaid','Unpaid'),('paid','Paid')] %}
 <a class="tab {{ 'on' if tab==k else '' }}" href="/?tab={{ k }}&q={{ q }}">{{ lbl }}</a>{% endfor %}</div>
-<div class="cards-grid">{% for r in recs %}<div class="rec"><div><div><span class="unit-tag">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b></div>
+<div class="cards-grid">{% for r in recs %}<div class="rec"><div><div><span class="unit-tag" style="white-space:nowrap">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b></div>
 <div style="font-size:12px;color:#475569;margin:4px 0">{{ u.c1_lbl }}: <b>{{ "{:,.0f}".format(r.c1) }}</b> + {{ u.c2_lbl }}: <b>{{ "{:,.0f}".format(r.c2) }}</b> • Paid: <span style="color:#16a34a">{{ "{:,.0f}".format(r.paid) }}</span></div>
 <div style="font-size:13px">{% if r.overpaid > 0 %}<span style="color:#15803d">Overpaid by: <b>KES {{ "{:,.0f}".format(r.overpaid) }}</b></span>{% else %}Balance: <b>KES {{ "{:,.0f}".format(r.bal) }}</b>{% endif %} <small>({{ r.freq|upper }} • Next Due: {{ r.next_due }})</small></div>
 {% if r.mpesa_ref %}<div style="font-size:11px;color:#0284c7">Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
@@ -132,7 +132,7 @@ EXP_UI = """<div class="top no-print" style="gap:6px">
   <div class="top"><div><h2 style="margin:0">{{ u.biz }}</h2><small>{{ u.pay_info }}</small></div>
   <div style="text-align:right"><b>Statement: {{ title }}</b><br><small>{{ today }}</small></div></div><hr>
   {% for r in recs %}<div class="panel" style="border:1px solid #e2e8f0;box-shadow:none">
-    <div class="top"><div><span class="unit-tag">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b><br><small>Phone: {{ r.phone }} • Due: {{ r.due }}</small></div><b style="color:{{ r.pill_fg }}">{{ r.st }}</b></div>
+    <div class="top"><div><span class="unit-tag" style="white-space:nowrap">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b><br><small>Phone: {{ r.phone }} • Due: {{ r.due }}</small></div><b style="color:{{ r.pill_fg }}">{{ r.st }}</b></div>
     <div class="grid2" style="font-size:13px;margin-top:6px"><div>{{ u.c1_lbl }}: KES {{ "{:,.0f}".format(r.c1) }}</div><div>{{ u.c2_lbl }}: KES {{ "{:,.0f}".format(r.c2) }}</div>
     <div>Paid: <span style="color:#16a34a">KES {{ "{:,.0f}".format(r.paid) }}</span></div><div>Balance: <b style="color:#dc2626">KES {{ "{:,.0f}".format(r.bal) }}</b></div></div>
     {% if r.mpesa_ref %}<div style="font-size:12px;color:#0284c7;margin-top:4px">Payment Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
@@ -158,17 +158,17 @@ EDIT_UI = """<div class="panel"><div class="top"><h3 style="margin:0">Edit Recor
 
 
 ADMIN_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Admin: Businesses ({{ all_users|length }})</h2><a href="/" class="btn-sm">Back</a></div><hr>
-{% for b in all_users %}<div class="panel" style="border:1px solid #e2e8f0"><div class="top"><div><b>{{ b.biz }}</b> <span class="unit-tag" style="background:{{ '#16a34a' if b.expires_at >= today else '#dc2626' }}">EXP: {{ b.expires_at }}</span><br><small>{{ b.email }} • {{ b.cnt }} records</small></div>
-<div style="display:flex;gap:4px"><a class="btn-sm" style="background:#dcfce7;color:#15803d" href="/admin/renew_plan/{{ b.id }}/lite?key={{ key }}">400</a><a class="btn-sm" style="background:#dbeafe;color:#1d4ed8" href="/admin/renew_plan/{{ b.id }}/standard?key={{ key }}">900</a><a class="btn-sm" style="background:#fef3c7;color:#b45309" href="/admin/renew_plan/{{ b.id }}/pro?key={{ key }}">1500</a><a class="btn-sm" style="background:#f3e8ff;color:#6b21a8" href="/admin/renew_plan/{{ b.id }}/agency?key={{ key }}">2000</a></div></div></div>{% endfor %}</div>"""
+{% for b in all_users %}<div class="panel" style="border:1px solid #e2e8f0"><div class="top"><div><b>{{ b.biz }}</b> <span class="unit-tag" style="white-space:nowrap" style="background:{{ '#16a34a' if b.expires_at >= today else '#dc2626' }}">EXP: {{ b.expires_at }}</span><br><small>{{ b.email }} • {{ b.cnt }} records</small></div>
+</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center"><a class="btn-sm" style="background:#dcfce7;color:#15803d;padding:6px 0" href="/admin/renew_plan/{{ b.id }}/lite?key={{ key }}">+400</a><a class="btn-sm" style="background:#dbeafe;color:#1d4ed8;padding:6px 0" href="/admin/renew_plan/{{ b.id }}/standard?key={{ key }}">+900</a><a class="btn-sm" style="background:#fef3c7;color:#b45309;padding:6px 0" href="/admin/renew_plan/{{ b.id }}/pro?key={{ key }}">+1500</a><a class="btn-sm" style="background:#f3e8ff;color:#6b21a8;padding:6px 0" href="/admin/renew_plan/{{ b.id }}/agency?key={{ key }}">+2000</a></div></div>{% endfor %}</div>"""
 
 HIST_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Archived Past Months</h2><a href="/" class="btn-sm">Back</a></div><hr>
 {% for h in rows %}<div class="panel" style="border:1px solid #e2e8f0;margin-bottom:8px">
-<div class="top"><div><span class="unit-tag">{{ h.period }}</span> <b>{{ h.name }}</b> ({{ h.unit_id or '-' }})</div><b style="color:{{ '#16a34a' if h.st=='PAID' else '#dc2626' }}">{{ h.st }}</b></div>
+<div class="top"><div><span class="unit-tag" style="white-space:nowrap">{{ h.period }}</span> <b>{{ h.name }}</b> ({{ h.unit_id or '-' }})</div><b style="color:{{ '#16a34a' if h.st=='PAID' else '#dc2626' }}">{{ h.st }}</b></div>
 <div style="font-size:12px;color:#475569;margin-top:4px">Billed: KES {{ "{:,.0f}".format(h.c1 + h.c2) }} • Paid: <b style="color:#16a34a">KES {{ "{:,.0f}".format(h.paid) }}</b> • Unpaid: <b style="color:#dc2626">KES {{ "{:,.0f}".format(h.bal) }}</b>{% if h.mpesa_ref %} • Ref: {{ h.mpesa_ref }}{% endif %}</div></div>
 {% else %}<p>No archived months yet.</p>{% endfor %}</div>"""
 
 LAND_UI = """<div class="panel" style="text-align:center;padding:24px 16px">
-  <span class="unit-tag" style="background:#16a34a">FREE 30-DAY TRIAL &middot; NO CARD NEEDED</span>
+  <span class="unit-tag" style="white-space:nowrap" style="background:#16a34a">FREE 30-DAY TRIAL &middot; NO CARD NEEDED</span>
   <h1 style="margin:12px 0 8px;font-size:24px;line-height:1.25">PayNudge Kenya: Stop Chasing Late Payments Manually</h1>
   <p style="color:#475569;font-size:14px;line-height:1.5">Track unpaid rent, duka credit, and invoices with an automatic <b>3-day grace countdown</b>, smart <b>M-Pesa SMS auto-fill</b>, and 1-tap <b>WhatsApp reminders &amp; PNG receipts</b>.</p>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
@@ -279,7 +279,7 @@ document.getElementById("q-btn")?.addEventListener("click", ()=>{ setTimeout(nex
 <form method="get"><input name="tab" type="hidden" value="{{ tab }}"><input name="q" value="{{ q }}" placeholder="Search by name, {{ u.id_lbl }} or M-Pesa code..."></form>
 <div class="tabs">{% for k, lbl in [('all','All'),('overdue','Overdue'),('unpaid','Unpaid'),('paid','Paid')] %}
 <a class="tab {{ 'on' if tab==k else '' }}" href="/?tab={{ k }}&q={{ q }}">{{ lbl }}</a>{% endfor %}</div>
-<div class="cards-grid">{% for r in recs %}<div class="rec"><div><div><span class="unit-tag">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b></div>
+<div class="cards-grid">{% for r in recs %}<div class="rec"><div><div><span class="unit-tag" style="white-space:nowrap">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b></div>
 <div style="font-size:12px;color:#475569;margin:4px 0">{{ u.c1_lbl }}: <b>{{ "{:,.0f}".format(r.c1) }}</b> + {{ u.c2_lbl }}: <b>{{ "{:,.0f}".format(r.c2) }}</b> • Paid: <span style="color:#16a34a">{{ "{:,.0f}".format(r.paid) }}</span></div>
 <div style="font-size:13px">{% if r.overpaid > 0 %}<span style="color:#15803d">Overpaid by: <b>KES {{ "{:,.0f}".format(r.overpaid) }}</b></span>{% else %}Balance: <b>KES {{ "{:,.0f}".format(r.bal) }}</b>{% endif %} <small>({{ r.freq|upper }} • Next Due: {{ r.next_due }})</small></div>
 {% if r.mpesa_ref %}<div style="font-size:11px;color:#0284c7">Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
@@ -302,7 +302,7 @@ EXP_UI = """<div class="top no-print" style="gap:6px">
   <div class="top"><div><h2 style="margin:0">{{ u.biz }}</h2><small>{{ u.pay_info }}</small></div>
   <div style="text-align:right"><b>Statement: {{ title }}</b><br><small>{{ today }}</small></div></div><hr>
   {% for r in recs %}<div class="panel" style="border:1px solid #e2e8f0;box-shadow:none">
-    <div class="top"><div><span class="unit-tag">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b><br><small>Phone: {{ r.phone }} • Due: {{ r.due }}</small></div><b style="color:{{ r.pill_fg }}">{{ r.st }}</b></div>
+    <div class="top"><div><span class="unit-tag" style="white-space:nowrap">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b><br><small>Phone: {{ r.phone }} • Due: {{ r.due }}</small></div><b style="color:{{ r.pill_fg }}">{{ r.st }}</b></div>
     <div class="grid2" style="font-size:13px;margin-top:6px"><div>{{ u.c1_lbl }}: KES {{ "{:,.0f}".format(r.c1) }}</div><div>{{ u.c2_lbl }}: KES {{ "{:,.0f}".format(r.c2) }}</div>
     <div>Paid: <span style="color:#16a34a">KES {{ "{:,.0f}".format(r.paid) }}</span></div><div>Balance: <b style="color:#dc2626">KES {{ "{:,.0f}".format(r.bal) }}</b></div></div>
     {% if r.mpesa_ref %}<div style="font-size:12px;color:#0284c7;margin-top:4px">Payment Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
@@ -328,7 +328,7 @@ EDIT_UI = """<div class="panel"><div class="top"><h3 style="margin:0">Edit Recor
 
 
 PRO_BOX = """<div class="panel" style="background:{{ '#fef2f2' if expired else ('#fffbeb' if days_left <= 3 else '#f8fafc') }};border:1px solid {{ '#fecaca' if expired else ('#fde68a' if days_left <= 3 else '#cbd5e1') }};margin-bottom:12px">
-<div class="top"><b>{{ p_info['name'] }}</b><span class="unit-tag" style="background:{{ '#dc2626' if expired else '#0f172a' }}">{{ cur_cnt }} / {{ 'Unlimited' if p_info['max_units'] > 9000 else p_info['max_units'] }} Units</span></div>
+<div class="top"><b>{{ p_info['name'] }}</b><span class="unit-tag" style="white-space:nowrap" style="background:{{ '#dc2626' if expired else '#0f172a' }}">{{ cur_cnt }} / {{ 'Unlimited' if p_info['max_units'] > 9000 else p_info['max_units'] }} Units</span></div>
 <div style="font-size:12px;margin:4px 0 8px;color:{{ '#dc2626' if expired else '#475569' }}">{% if expired %}<b>EXPIRED — Pick a plan below to unlock</b>{% else %}{% if days_left <= 3 %}<b style="color:#d97706">⚠️ Renew soon: {{ days_left }} day(s) left</b>{% else %}<b>{{ days_left }} days left</b>{% endif %} (Exp: {{ u['expires_at'] }}){% endif %}</div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center">
 <a href="/subscribe?plan=lite" class="btn-sm" style="background:#dcfce7;color:#15803d;padding:8px 4px;border-radius:8px;text-decoration:none"><small style="font-weight:700;text-transform:uppercase;letter-spacing:.4px">Starter</small><br><b style="font-size:14px">KES 400</b><br><small>1–6 units</small></a>
