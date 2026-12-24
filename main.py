@@ -379,46 +379,8 @@ def subscribe():
     c = db()
     u = c.execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone()
     owner = dict(u).get("owner_name") or "-"
-    msg = f"Hello! Activate {plan['name']} (KES {plan['price']}/mo, max {plan['max_units']} units).
-- Name: {owner}
-- Business: {u['biz']}
-- Email: {u['email']}
-- M-Pesa code: "
+    msg = f"Hello! Activate {plan['name']} (KES {plan['price']}/mo, max {plan['max_units']} units).\n- Name: {owner}\n- Business: {u['biz']}\n- Email: {u['email']}\n- M-Pesa code: "
     return redirect("https://wa.me?" + urlencode({"phone": admin_ph, "text": msg}))
-
-@app.route("/paystack/verify")
-@guard
-def paystack_verify():
-    import json, urllib.request
-    sk = os.environ.get("PAYSTACK_SECRET_KEY", "").strip()
-    ref = request.args.get("reference", "").strip()
-    if sk and ref:
-        req = urllib.request.Request(f"https://paystack.co{ref}", headers={"Authorization": f"Bearer {sk}"})
-        try:
-            res = json.loads(urllib.request.urlopen(req, timeout=15).read().decode())
-            if res.get("status") and res["data"].get("status") == "success":
-                extend_user_30d(session["uid"])
-                flash("Payment confirmed! Your subscription is extended by +30 days.")
-                return redirect(url_for("home"))
-        except Exception:
-            pass
-    flash("Could not verify payment yet. If M-Pesa deducted funds, refresh in 10 seconds.")
-    return redirect(url_for("home"))
-
-@app.route("/paystack/webhook", methods=["POST"])
-def paystack_webhook():
-    import hashlib, hmac, json
-    sk = os.environ.get("PAYSTACK_SECRET_KEY", "").strip()
-    raw = request.get_data()
-    sig = request.headers.get("x-paystack-signature", "")
-    if not sk or hmac.new(sk.encode(), raw, hashlib.sha512).hexdigest() != sig:
-        return "Invalid signature", 401
-    event = json.loads(raw.decode())
-    if event.get("event") == "charge.success":
-        uid = event.get("data", {}).get("metadata", {}).get("uid")
-        if uid:
-            extend_user_30d(int(uid))
-    return "OK", 200
 
 @app.route("/rcpt/<int:rid>")
 @guard
