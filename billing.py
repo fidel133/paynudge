@@ -5,7 +5,8 @@ PLANS = {
     "trial":    {"name": "30-Day Trial",  "price": 0,    "max_units": 5},
     "lite":     {"name": "Starter (1-6)", "price": 400,  "max_units": 6},
     "standard": {"name": "Growth (7-20)", "price": 900,  "max_units": 20},
-    "pro":      {"name": "Unlimited Pro", "price": 1500, "max_units": 999999},
+    "pro":      {"name": "Business Pro (21-50)", "price": 1500, "max_units": 50},
+    "agency":   {"name": "Agency Unlimited",     "price": 2000, "max_units": 999999},
     "expired":  {"name": "Expired",       "price": 0,    "max_units": 0},
 }
 

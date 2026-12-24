@@ -311,7 +311,7 @@ def extend_user_30d(uid):
         c.commit()
 
 def activate_plan(uid, pk):
-    if pk not in ("lite", "standard", "pro"): pk = "pro"
+    if pk not in ("lite", "standard", "pro", "agency"): pk = "pro"
     c = db()
     u = c.execute("SELECT expires_at FROM users WHERE id=?", (u["id"],)).fetchone()
     if not u: return
@@ -329,7 +329,7 @@ def admin_renew_plan(uid, pk):
 @app.route("/paystack/init/<pk>")
 @guard
 def paystack_init(pk):
-    if pk not in ("lite", "standard", "pro"): return redirect(url_for("home"))
+    if pk not in ("lite", "standard", "pro", "agency"): return redirect(url_for("home"))
     uid = session["uid"]
     c = db()
     u = c.execute("SELECT * FROM users WHERE id=?", (u["id"],)).fetchone()
@@ -374,7 +374,7 @@ def paystack_webhook():
 @guard
 def subscribe():
     pk = request.args.get("plan", "lite")
-    if pk not in ("lite", "standard", "pro"): pk = "lite"
+    if pk not in ("lite", "standard", "pro", "agency"): pk = "lite"
     plan = PLANS[pk]
     admin_ph = os.environ.get("ADMIN_PHONE", "254733500407").strip()
     c = db()

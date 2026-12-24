@@ -159,7 +159,7 @@ EDIT_UI = """<div class="panel"><div class="top"><h3 style="margin:0">Edit Recor
 
 ADMIN_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Admin: Businesses ({{ all_users|length }})</h2><a href="/" class="btn-sm">Back</a></div><hr>
 {% for b in all_users %}<div class="panel" style="border:1px solid #e2e8f0"><div class="top"><div><b>{{ b.biz }}</b> <span class="unit-tag" style="background:{{ '#16a34a' if b.expires_at >= today else '#dc2626' }}">EXP: {{ b.expires_at }}</span><br><small>{{ b.email }} • {{ b.cnt }} records</small></div>
-<div style="display:flex;gap:4px"><a class="btn-sm" style="background:#dcfce7;color:#15803d" href="/admin/renew_plan/{{ b.id }}/lite?key={{ key }}">400</a><a class="btn-sm" style="background:#dbeafe;color:#1d4ed8" href="/admin/renew_plan/{{ b.id }}/standard?key={{ key }}">900</a><a class="btn-sm" style="background:#fef3c7;color:#b45309" href="/admin/renew_plan/{{ b.id }}/pro?key={{ key }}">1500</a></div></div></div>{% endfor %}</div>"""
+<div style="display:flex;gap:4px"><a class="btn-sm" style="background:#dcfce7;color:#15803d" href="/admin/renew_plan/{{ b.id }}/lite?key={{ key }}">400</a><a class="btn-sm" style="background:#dbeafe;color:#1d4ed8" href="/admin/renew_plan/{{ b.id }}/standard?key={{ key }}">900</a><a class="btn-sm" style="background:#fef3c7;color:#b45309" href="/admin/renew_plan/{{ b.id }}/pro?key={{ key }}">1500</a><a class="btn-sm" style="background:#f3e8ff;color:#6b21a8" href="/admin/renew_plan/{{ b.id }}/agency?key={{ key }}">2000</a></div></div></div>{% endfor %}</div>"""
 
 HIST_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Archived Past Months</h2><a href="/" class="btn-sm">Back</a></div><hr>
 {% for h in rows %}<div class="panel" style="border:1px solid #e2e8f0;margin-bottom:8px">
@@ -182,7 +182,7 @@ LAND_UI = """<div class="panel" style="text-align:center;padding:24px 16px">
     <h3 style="margin:0;font-size:15px">Live WhatsApp Reminder Preview</h3>
     <span style="font-size:11px;color:#16a34a;font-weight:700">1-Tap Send</span>
   </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
     <button type="button" id="pv-rent" onclick="showPv('rent')" class="btn-dark" style="margin:0;padding:7px;font-size:12px">🏠 Rentals</button>
     <button type="button" id="pv-shop" onclick="showPv('shop')" class="btn-sm" style="padding:7px;font-size:12px">🛒 Duka/Shop</button>
     <button type="button" id="pv-work" onclick="showPv('work')" class="btn-sm" style="padding:7px;font-size:12px">💼 Services</button>
@@ -330,8 +330,9 @@ EDIT_UI = """<div class="panel"><div class="top"><h3 style="margin:0">Edit Recor
 PRO_BOX = """<div class="panel" style="background:#f8fafc;border:1px solid #cbd5e1;margin-bottom:12px">
 <div class="top"><b>{{ p_info['name'] }}</b><span class="unit-tag" style="background:{{ '#dc2626' if expired else '#0f172a' }}">{{ cur_cnt }} / {{ 'Unlimited' if p_info['max_units'] > 9000 else p_info['max_units'] }} Units</span></div>
 <div style="font-size:12px;margin:4px 0 8px;color:{{ '#dc2626' if expired else '#475569' }}">{% if expired %}<b>EXPIRED — Pick a plan below to unlock</b>{% else %}<b>{{ days_left }} days left</b> (Exp: {{ u['expires_at'] }}){% endif %}</div>
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center">
 <a href="/subscribe?plan=lite" class="btn-sm" style="background:#dcfce7;color:#15803d;padding:8px 4px;border-radius:8px;text-decoration:none"><b>KES 400</b><br><small>1–6 units</small></a>
 <a href="/subscribe?plan=standard" class="btn-sm" style="background:#dbeafe;color:#1d4ed8;padding:8px 4px;border-radius:8px;text-decoration:none"><b>KES 900</b><br><small>7–20 units</small></a>
-<a href="/subscribe?plan=pro" class="btn-sm" style="background:#fef3c7;color:#b45309;padding:8px 4px;border-radius:8px;text-decoration:none"><b>KES 1,500</b><br><small>Unlimited</small></a>
+<a href="/subscribe?plan=pro" class="btn-sm" style="background:#fef3c7;color:#b45309;padding:8px 4px;border-radius:8px;text-decoration:none"><b>KES 1,500</b><br><small>21–50 units</small></a>
+<a href="/subscribe?plan=agency" class="btn-sm" style="background:#f3e8ff;color:#6b21a8;padding:8px 4px;border-radius:8px;text-decoration:none"><b>KES 2,000</b><br><small>Unlimited + Agency</small></a>
 </div><div style="font-size:11px;color:#64748b;margin-top:6px;text-align:center">Send M-Pesa to <b>0733500407</b>, then tap a plan above to confirm on WhatsApp</div></div>"""
