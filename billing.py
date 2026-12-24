@@ -27,7 +27,7 @@ def paystack_start(email, amount_kes, callback_url, meta):
         "callback_url": callback_url, "metadata": meta
     }).encode("utf-8")
     req = urllib.request.Request(
-        "https://paystack.co", data=payload,
+        "https://paystack.co" + "/transaction/initialize", data=payload,
         headers={"Authorization": f"Bearer {sk}", "Content-Type": "application/json"}
     )
     with urllib.request.urlopen(req, timeout=15) as r:
@@ -41,7 +41,7 @@ def paystack_verify(ref):
     if not sk or not ref:
         return None
     req = urllib.request.Request(
-        f"https://paystack.co{ref}",
+        "https://paystack.co" + "/transaction/verify/" + ref,
         headers={"Authorization": f"Bearer {sk}"}
     )
     with urllib.request.urlopen(req, timeout=15) as r:
