@@ -388,8 +388,15 @@ def subscribe():
         return redirect(url_for("home"))
     u = c.execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone()
     owner = dict(u).get("owner_name") or "-"
-    msg = f"Hello! Activate {plan['name']} (KES {plan['price']}/mo, max {plan['max_units']} units).\n- Name: {owner}\n- Business: {u['biz']}\n- Email: {u['email']}\n- M-Pesa code: "
-    return redirect("https://wa.me?" + urlencode({"phone": admin_ph, "text": msg}))
+    cap_txt = "Unlimited units" if plan["max_units"] > 9000 else f"up to {plan['max_units']} units"
+    msg = (
+        f"Hello! I have paid KES {plan['price']:,} for the PayNudge {plan['name']} plan ({cap_txt}) for 30 days.\n"
+        f"- Name: {owner}\n"
+        f"- Business: {u['biz']}\n"
+        f"- Email: {u['email']}\n"
+        f"- M-Pesa code: "
+    )
+    return redirect(f"https://wa.me{admin_ph}?" + urlencode({"text": msg}))
 
 @app.route("/rcpt/<int:rid>")
 @guard
