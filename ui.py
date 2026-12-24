@@ -159,7 +159,7 @@ EDIT_UI = """<div class="panel"><div class="top"><h3 style="margin:0">Edit Recor
 
 ADMIN_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Admin: Businesses ({{ all_users|length }})</h2><a href="/" class="btn-sm">Back</a></div><hr>
 {% for b in all_users %}<div class="panel" style="border:1px solid #e2e8f0"><div class="top"><div><b>{{ b.biz }}</b> <span class="unit-tag" style="background:{{ '#16a34a' if b.expires_at >= today else '#dc2626' }}">EXP: {{ b.expires_at }}</span><br><small>{{ b.email }} • {{ b.cnt }} records</small></div>
-<a class="btn-sm" style="background:#dcfce7;color:#15803d" href="/admin/renew/{{ b.id }}?key={{ key }}">+30 Days</a></div></div>{% endfor %}</div>"""
+<div style="display:flex;gap:4px"><a class="btn-sm" style="background:#dcfce7;color:#15803d" href="/admin/renew_plan/{{ b.id }}/lite?key={{ key }}">400</a><a class="btn-sm" style="background:#dbeafe;color:#1d4ed8" href="/admin/renew_plan/{{ b.id }}/standard?key={{ key }}">900</a><a class="btn-sm" style="background:#fef3c7;color:#b45309" href="/admin/renew_plan/{{ b.id }}/pro?key={{ key }}">1500</a></div></div></div>{% endfor %}</div>"""
 
 HIST_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Archived Past Months</h2><a href="/" class="btn-sm">Back</a></div><hr>
 {% for h in rows %}<div class="panel" style="border:1px solid #e2e8f0;margin-bottom:8px">

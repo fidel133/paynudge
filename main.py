@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 from flask import Flask, Response, flash, g, redirect, render_template_string, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 from config import NICHES
+from billing import PLANS, get_plan_info, paystack_start, paystack_verify, valid_sig
 from storage import db, enrich, ensure_history, month_ledger, next_month_iso, setup_db
 from ui import ADMIN_UI, DASH_UI, EDIT_UI, EXP_UI, HIST_UI, LAND_UI, LOG_UI, PAGE, PRO_BOX, REG_UI
 
@@ -164,12 +165,17 @@ def home():
     if "uid" not in session: return render_template_string(PAGE, content=LAND_UI)
     c = db()
     u = c.execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone()
-    exp_str = u["expires_at"] or (date.today()+timedelta(days=30)).isoformat()
-    days_left = (date.fromisoformat(exp_str) - date.today()).days
-    expired = days_left < 0
+    plan_key, p_info, exp_str, days_left, expired = get_plan_info(u)
+    if expired and u["plan"] != "expired":
+        c.execute("UPDATE users SET plan='expired' WHERE id=?", (uid,))
+        c.commit()
+    cur_cnt = c.execute("SELECT COUNT(*) as cnt FROM records WHERE user_id=?", (uid,)).fetchone()["cnt"]
     if request.method == "POST":
         if expired:
-            flash("Your 30-day cycle ended. Tap Pay KES 1,500 above to unlock another 30 days!")
+            flash("Your cycle ended. Pick a plan above (from KES 400) to unlock!")
+            return redirect(url_for("home"))
+        if cur_cnt >= p_info["max_units"]:
+            flash(f"Your {p_info['name']} plan covers max {p_info['max_units']} units. Upgrade above to add more!")
             return redirect(url_for("home"))
         c.execute("INSERT INTO records (uid,unit_id,name,phone,c1,c2,due,freq) VALUES (?,?,?,?,?,?,?,?)",
                   (u["id"], request.form["unit_id"].strip(), request.form["name"].strip(), request.form["phone"].strip(),
@@ -183,7 +189,7 @@ def home():
     if tab == "overdue": recs = [r for r in recs if r["st"] == "OVERDUE"]
     elif tab == "unpaid": recs = [r for r in recs if r["bal"] > 0]
     elif tab == "paid": recs = [r for r in recs if r["bal"] <= 0]
-    banner = render_template_string(PRO_BOX, u=u, days_left=max(days_left,0), expired=expired)
+    banner = render_template_string(PRO_BOX, u=u, days_left=max(days_left,0), expired=expired, p_info=p_info, cur_cnt=cur_cnt)
     next_over = next((r for r in recs if r["st"] == "OVERDUE" and not r["reminded_at"]), next((r for r in recs if r["st"] == "OVERDUE"), None))
     body = banner + render_template_string(DASH_UI, u=u, recs=recs, q=q, tab=tab, unpaid_tot=unpaid_tot, over_cnt=over_cnt, coll_tot=coll_tot, next_over=next_over)
     return render_template_string(PAGE, content=body)
@@ -228,6 +234,9 @@ def delete(rid):
 @app.route("/export/<target>")
 @guard
 def export(target):
+    if get_plan_info(db().execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone())[4]:
+        flash("Subscription expired. Renew from KES 400 to continue.")
+        return redirect(url_for("home"))
     c = db()
     u = c.execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone()
     rows = c.execute("SELECT * FROM records WHERE uid=?", (u["id"],)).fetchall() if target == "all" else c.execute("SELECT * FROM records WHERE id=? AND uid=?", (target, u["id"])).fetchall()
@@ -242,6 +251,9 @@ def export(target):
 @app.route("/wa/<int:rid>")
 @guard
 def wa_go(rid):
+    if get_plan_info(db().execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone())[4]:
+        flash("Subscription expired. Renew from KES 400 to continue.")
+        return redirect(url_for("home"))
     c = db()
     u = c.execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone()
     r = c.execute("SELECT * FROM records WHERE id=? AND uid=?", (rid, u["id"])).fetchone()
@@ -298,21 +310,81 @@ def extend_user_30d(uid):
         c.execute("UPDATE users SET plan='pro', expires_at=? WHERE id=?", (new_exp, uid))
         c.commit()
 
+def activate_plan(uid, pk):
+    if pk not in ("lite", "standard", "pro"): pk = "pro"
+    c = db()
+    u = c.execute("SELECT expires_at FROM users WHERE id=?", (uid,)).fetchone()
+    if not u: return
+    base = max(date.today(), date.fromisoformat(u["expires_at"])) if u["expires_at"] else date.today()
+    c.execute("UPDATE users SET plan=?, expires_at=? WHERE id=?", (pk, (base + timedelta(days=30)).isoformat(), uid))
+    c.commit()
+
+@app.route("/admin/renew_plan/<int:uid>/<pk>")
+def admin_renew_plan(uid, pk):
+    key = request.args.get("key", "")
+    if key != os.environ.get("ADMIN_KEY", "emolga2026"): return "Unauthorized", 403
+    activate_plan(uid, pk)
+    return redirect(url_for("admin_panel", key=key))
+
+@app.route("/paystack/init/<pk>")
+@guard
+def paystack_init(pk):
+    if pk not in ("lite", "standard", "pro"): return redirect(url_for("home"))
+    uid = session["uid"]
+    c = db()
+    u = c.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+    cnt = c.execute("SELECT COUNT(*) as cnt FROM records WHERE user_id=?", (uid,)).fetchone()["cnt"]
+    plan = PLANS[pk]
+    if cnt > plan["max_units"]:
+        flash(f"You have {cnt} units. {plan['name']} only allows up to {plan['max_units']} units—pick a higher plan.")
+        return redirect(url_for("home"))
+    app_url = os.environ.get("APP_URL", request.url_root.rstrip("/")).rstrip("/")
+    try:
+        auth_url, err = paystack_start(u["email"], plan["price"], f"{app_url}/paystack/callback", {"uid": uid, "pk": pk})
+        if auth_url: return redirect(auth_url)
+        flash("Paystack: " + str(err))
+    except Exception:
+        flash("Paystack connection failed. Try Manual M-Pesa below.")
+    return redirect(url_for("home"))
+
+@app.route("/paystack/callback")
+def paystack_callback():
+    try:
+        meta = paystack_verify(request.args.get("reference", "").strip())
+        if meta and meta.get("uid"):
+            pk = meta.get("pk", "pro")
+            activate_plan(int(meta["uid"]), pk)
+            flash(f"Payment confirmed! {PLANS[pk]['name']} unlocked for 30 days.")
+    except Exception:
+        flash("Payment verification pending.")
+    return redirect(url_for("home"))
+
+@app.route("/paystack/webhook", methods=["POST"])
+def paystack_webhook():
+    raw = request.get_data()
+    if not valid_sig(raw, request.headers.get("x-paystack-signature", "")):
+        return "Invalid", 401
+    ev = __import__("json").loads(raw.decode("utf-8") or "{}")
+    if ev.get("event") == "charge.success":
+        meta = (ev.get("data") or {}).get("metadata") or {}
+        if meta.get("uid"): activate_plan(int(meta["uid"]), meta.get("pk", "pro"))
+    return "OK", 200
+
 @app.route("/subscribe")
 @guard
 def subscribe():
+    pk = request.args.get("plan", "lite")
+    plan = PLANS.get(pk, PLANS["lite"])
     admin_ph = os.environ.get("ADMIN_PHONE", "254733500407").strip()
     c = db()
     u = c.execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone()
     owner = dict(u).get("owner_name") or "-"
-    msg = (
-        f"Hello! I have paid KES 1,500 to renew my PayNudge account for 30 days.\n"
-        f"• Name: {owner}\n"
-        f"• Business: {u['biz']}\n"
-        f"• Email: {u['email']}\n"
-        f"• M-Pesa Code: "
-    )
-    return redirect("whatsapp://send?" + urlencode({"phone": admin_ph, "text": msg}))
+    msg = f"Hello! Activate {plan['name']} (KES {plan['price']}/mo, max {plan['max_units']} units).
+- Name: {owner}
+- Business: {u['biz']}
+- Email: {u['email']}
+- M-Pesa code: "
+    return redirect("https://wa.me?" + urlencode({"phone": admin_ph, "text": msg}))
 
 @app.route("/paystack/verify")
 @guard
