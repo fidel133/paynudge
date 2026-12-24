@@ -396,7 +396,7 @@ def subscribe():
         f"- Email: {u['email']}\n"
         f"- M-Pesa code: "
     )
-    return redirect(f"https://wa.me{admin_ph}?" + urlencode({"text": msg}))
+    return redirect(f"https://wa.me/{admin_ph}?" + urlencode({"text": msg}))
 
 @app.route("/rcpt/<int:rid>")
 @guard
