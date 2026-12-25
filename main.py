@@ -272,7 +272,7 @@ def export(target):
         recs = [r for r in all_recs if (r["unit_id"] or "").startswith(grp_name)]
     else:
         recs = c.execute("SELECT * FROM records WHERE id=? AND uid=?", (target, session["uid"])).fetchall()
-    recs = [enrich(r, u) for r in recs]
+    recs = sorted([enrich(r, u) for r in recs], key=lambda x: [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', (x.get("unit_id") or "").strip().lower())])
     if request.args.get("fmt") == "csv":
         lines = [f"{u['id_lbl']},Name,Phone,{u['c1_lbl']},{u['c2_lbl']},Paid,Balance,Due,Ref,Status"] + [f"{r['unit_id']},{r['name']},{r['phone']},{r['c1']},{r['c2']},{r['paid']},{r['bal']},{r['due']},{r['mpesa_ref']},{r['st']}" for r in recs]
         safe_tag = "".join(ch if ch.isalnum() else "_" for ch in (grp_name if target == "group" and grp_name else u["biz"]))
