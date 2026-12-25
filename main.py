@@ -333,6 +333,8 @@ def wa_go(rid):
     pay_line += "" if u["plan"] == "pro" else "\n\n— Sent via PayNudge Kenya (https://paynudge-h8aq.onrender.com)"
     overpaid = max(0.0, float(r["paid"]) - float(info["tot"]))
     if overpaid > 0:
+        monthly_bill = float(r["c1"]) + float(r["c2"])
+        next_month_bal = max(0.0, monthly_bill - overpaid)
         footer = "" if u["plan"] == "pro" else "\n— Sent via PayNudge Kenya (https://onrender.com)"
         msg = (
             f"Asante {r['name']} ({u['id_lbl']}: {r['unit_id'] or '-'})! Thank you for your payment to {u['biz']}.\n"
@@ -340,8 +342,9 @@ def wa_go(rid):
             f"• {u['c2_lbl']}: KES {float(r['c2']):,.0f}\n"
             f"• Total Billed: KES {info['tot']:,.0f}\n"
             f"• Paid: KES {float(r['paid']):,.0f}\n"
-            f"• Overpayment Credit: KES {overpaid:,.0f} (credited toward your next bill)\n"
-            f"• Balance Due: KES 0{m_line}\n"
+            f"• Overpayment Credit: KES {overpaid:,.0f}\n"
+            f"• Current Balance Due: KES 0\n"
+            f"• Next Month Balance Remaining: KES {next_month_bal:,.0f} (out of KES {monthly_bill:,.0f}){m_line}\n"
             f"We truly appreciate your prompt payment!{footer}"
         )
     else:
