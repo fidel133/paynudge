@@ -373,7 +373,7 @@ def admin_panel():
     if not _is_super_admin(): return "Unauthorized", 403
     key = request.args.get("key", os.environ.get("ADMIN_KEY", "emolga2026"))
     c = db()
-    all_users = c.execute("SELECT u.*, (SELECT COUNT(*) FROM records r WHERE r.uid=u.id) as cnt FROM users u ORDER BY u.id DESC").fetchall()
+    all_users = c.execute("SELECT u.*, (SELECT COUNT(*) FROM records r WHERE r.uid=u.id) as cnt FROM users u ORDER BY LOWER(COALESCE(u.biz, '')) ASC, LOWER(COALESCE(u.email, '')) ASC").fetchall()
     return render_template_string(PAGE, content=render_template_string(ADMIN_UI, all_users=all_users, key=key, today=date.today().isoformat()))
 
 @app.route("/admin/renew/<int:uid>")
