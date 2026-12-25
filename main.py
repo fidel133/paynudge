@@ -280,11 +280,14 @@ def export(target):
         key=lambda x: [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', (x.get("unit_id") or "").strip().lower())]
     )
     if request.args.get("fmt") == "csv":
-        lines = [f"{u['unit_lbl']},Name,Phone,{u['c1_lbl']},{u['c2_lbl']},Paid,Balance,Due,Ref,Status"] + [
-            f"{r['unit_id']},{r['name']},{r['phone']},{r['c1']},{r['c2']},{r['paid']},{r['bal']},{r['due']},{r['mpesa_ref']},{r['st']}"
+        u_lbl = u.get("unit_lbl") or "Unit"
+        c1_lbl = u.get("c1_lbl") or "Amount 1"
+        c2_lbl = u.get("c2_lbl") or "Amount 2"
+        lines = [f"{u_lbl},Name,Phone,{c1_lbl},{c2_lbl},Paid,Balance,Due,Ref,Status"] + [
+            f"{r.get('unit_id','')},{r.get('name','')},{r.get('phone','')},{r.get('c1',0)},{r.get('c2',0)},{r.get('paid',0)},{r.get('bal',0)},{r.get('due','')},{r.get('mpesa_ref','')},{r.get('st','')}"
             for r in recs
         ]
-        safe_tag = "".join(ch if ch.isalnum() else "_" for ch in (grp_name if target == "group" and grp_name else u["biz"]))
+        safe_tag = "".join(ch if ch.isalnum() else "_" for ch in (grp_name if target == "group" and grp_name else (u.get("biz") or "PayNudge")))
         return Response("\n".join(lines), mimetype="text/csv", headers={"Content-Disposition": f"attachment;filename={safe_tag}_report.csv"})
     title = (f"Property: {grp_name}" if grp_name else "All Properties") if target == "group" else ("All Records" if target == "all" else (recs[0]["name"] if recs else "Statement"))
     _col = sum(float(r["paid"]) for r in recs)

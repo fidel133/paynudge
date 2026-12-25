@@ -263,9 +263,29 @@ LOG_UI = """<div class="panel"><h2>Sign In</h2><form method="post">
 <p><input type="password" name="pw" placeholder="Password" required></p>
 <button class="btn-dark">Log In</button></form><p><a href="/register">Create Business Account</a></p></div>"""
 
-DASH_UI = """<div class="top"><div><h2 style="margin:0">{{ u.biz }}</h2><small style="color:#64748b">{{ u.pay_info }} • Overdue after {{ u.grace_days }}d</small></div>
-<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">{% if u.email == 'fnorvine@gmail.com' %}<a class="btn-sm" style="background:#fef3c7;color:#92400e" href="/admin?key=emolga2026">Admin</a>{% endif %}<a class="btn-sm" href="/history">Past Months</a><a class="btn-sm btn-blue" href="/export/all">All Report</a><a class="btn-sm" href="/logout">Logout</a></div></div>
-<details class="panel"><summary style="font-weight:700;font-size:13px;cursor:pointer">Business Settings, Password & Monthly Reset</summary>
+DASH_UI = """<div class="top" style="align-items:center">
+  <div>
+    <h2 style="margin:0">{{ u.biz }}</h2>
+    <small style="color:#64748b">{{ u.pay_info }} • Overdue after {{ u.grace_days }}d</small>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center">
+    {% if u.email == 'emolga2026@gmail.com' %}<a class="btn-sm" style="background:#fef3c7;color:#92400e" href="/admin">Admin</a>{% endif %}
+    <button type="button" onclick="var d=document.getElementById('app-menu-drawer');d.style.display=(d.style.display==='none'?'block':'none');" style="background:#0f172a;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer">☰ Menu</button>
+  </div>
+</div>
+
+<div id="app-menu-drawer" style="display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:12px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <strong style="font-size:13px;color:#0f172a">Menu, Plans & Property Exports</strong>
+    <button type="button" onclick="document.getElementById('app-menu-drawer').style.display='none'" style="background:none;border:none;font-size:16px;font-weight:700;color:#64748b;cursor:pointer">✕</button>
+  </div>
+  <div id="menu-pro-slot"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px">
+    <a class="btn-sm" style="text-align:center;padding:8px" href="/history">📅 Past Months</a>
+    <a class="btn-sm btn-blue" style="text-align:center;padding:8px" href="/export/all">📊 All Report</a>
+    <a class="btn-sm" style="text-align:center;padding:8px;background:#fee2e2;color:#991b1b" href="/logout">🚪 Logout</a>
+  </div>
+  <details class="panel"><summary style="font-weight:700;font-size:13px;cursor:pointer">Business Settings, Password & Monthly Reset</summary>
 <form method="post" action="/settings" style="margin-top:10px">
 <select onchange="if(this.value){var p=this.value.split('|');var f=this.form;f.id_lbl.value=p[0];f.c1_lbl.value=p[1];f.c2_lbl.value=p[2];}" style="width:100%;padding:8px;margin-bottom:8px;border-radius:8px;border:1px solid #cbd5e1;font-size:13px;background:#f8fafc">
   <option value="">⚡ Switch Business Niche Preset...</option>
@@ -280,6 +300,14 @@ DASH_UI = """<div class="top"><div><h2 style="margin:0">{{ u.biz }}</h2><small s
 <input name="new_pw" type="password" placeholder="New Password (Leave blank to keep)" style="margin-top:8px">
 <button class="btn-sm" style="width:100%;margin-top:8px;padding:9px">Save Changes</button></form>
 <form method="post" action="/reset-month"><button class="btn-sm" style="width:100%;margin-top:6px;padding:9px;background:#fef3c7;color:#92400e">Archive & Roll Over to Next Month</button></form></details>
+</div>
+<script>
+(function(){
+  var pb = document.getElementById('pro-box-wrap');
+  var slot = document.getElementById('menu-pro-slot');
+  if (pb && slot) { slot.appendChild(pb); }
+})();
+</script>
 {% if next_over %}<div class="panel" style="background:#fef2f2;border:1px solid #fecaca;padding:10px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#b91c1c">Action Needed: {{ over_cnt }} Overdue</b><span id="q-stat" style="font-size:11px;font-weight:700;color:#991b1b"></span></div><small id="q-info">{{ next_over.name }} (KES {{ "{:,.0f}".format(next_over.bal) }})</small><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><a id="q-btn" class="wa-btn" style="background:#dc2626;margin:0" href="/wa/{{ next_over.id }}">Send WhatsApp (1/{{ over_cnt }})</a><button type="button" onclick="nextQueue()" class="btn-sm" style="background:#fff;border:1px solid #fca5a5;color:#b91c1c;padding:8px">Skip to Next &rarr;</button></div></div>
 <script>
 const OVER_Q = [{% for r in recs if r.is_over %}{id:{{ r.id }},name:{{ r.name|tojson }},bal:{{ r.bal }}},{% endfor %}];
@@ -323,7 +351,7 @@ document.getElementById("q-btn")?.addEventListener("click", ()=>{ setTimeout(nex
 EXP_UI = """<div class="top no-print" style="gap:6px">
   <button id="img-btn" onclick="saveImg()" class="btn-dark" style="margin:0;padding:8px;background:#16a34a">Save Receipt Image</button>
   <button onclick="window.print()" class="btn-dark" style="margin:0;padding:8px">Print / PDF</button>
-  <a href="/export/{{ target }}?fmt=csv" class="btn-sm" style="padding:9px 12px">Excel</a>
+  <a href="/export/{{ target }}?fmt=csv{% if grp_name %}&grp={{ grp_name|urlencode }}{% endif %}" class="btn-sm" style="padding:9px 12px">Excel / CSV</a>
   <a href="/" class="btn-sm" style="padding:9px 12px">Back</a>
 </div>
 <div class="panel" style="background:#fff">
@@ -355,7 +383,7 @@ EDIT_UI = """<div class="panel"><div class="top"><h3 style="margin:0">Edit Recor
 </div><button class="btn-dark">Save Updates</button></form></div>"""
 
 
-PRO_BOX = """<div id="pro-box-wrap" class="panel" style="background:{{ '#fef2f2' if expired else ('#fffbeb' if days_left <= 3 else '#f8fafc') }};border:1px solid {{ '#fecaca' if expired else ('#fde68a' if days_left <= 3 else '#cbd5e1') }};margin-bottom:12px">
+PRO_BOX = """<div id="pro-box-wrap" id="pro-box-wrap" class="panel" style="background:{{ '#fef2f2' if expired else ('#fffbeb' if days_left <= 3 else '#f8fafc') }};border:1px solid {{ '#fecaca' if expired else ('#fde68a' if days_left <= 3 else '#cbd5e1') }};margin-bottom:12px">
 <div class="top"><b>{{ p_info['name'] }}</b><span class="unit-tag" style="white-space:nowrap" style="background:{{ '#dc2626' if expired else '#0f172a' }}">{{ cur_cnt }} / {{ 'Unlimited' if p_info['max_units'] > 9000 else p_info['max_units'] }} Units</span></div>
 <div style="font-size:12px;margin:4px 0 8px;color:{{ '#dc2626' if expired else '#475569' }}">{% if expired %}<b>EXPIRED — Pick a plan below to unlock</b>{% else %}{% if days_left <= 3 %}<b style="color:#d97706">⚠️ Renew soon: {{ days_left }} day(s) left</b>{% else %}<b>{{ days_left }} days left</b>{% endif %} (Exp: {{ u['expires_at'] }}){% endif %}</div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center">
@@ -364,6 +392,25 @@ PRO_BOX = """<div id="pro-box-wrap" class="panel" style="background:{{ '#fef2f2'
 <a href="/subscribe?plan=pro" class="btn-sm" style="background:#fef3c7;color:#b45309;padding:8px 4px;border-radius:8px;text-decoration:none"><small style="font-weight:700;text-transform:uppercase;letter-spacing:.4px">Business Pro</small><br><b style="font-size:14px">KES 1,500</b><br><small>21–50 units</small></a>
 <a href="/subscribe?plan=agency" class="btn-sm" style="background:#f3e8ff;color:#6b21a8;padding:8px 4px;border-radius:8px;text-decoration:none"><small style="font-weight:700;text-transform:uppercase;letter-spacing:.4px">Agency</small><br><b style="font-size:14px">KES 2,000</b><br><small>Unlimited + Folders</small></a>
 </div>{% if plan_key == 'agency' %}<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;display:flex;gap:5px;flex-wrap:wrap;align-items:center"><span style="font-size:11px;font-weight:700;color:#6b21a8">Properties:</span><a href="/" class="btn-sm" style="font-size:11px;padding:3px 8px;background:{{ '#6b21a8' if not grp else '#f3e8ff' }};color:{{ '#fff' if not grp else '#6b21a8' }}">All</a>{% for g in groups %}<a href="/?grp={{ g }}" class="btn-sm" style="font-size:11px;padding:3px 8px;background:{{ '#6b21a8' if grp==g else '#f3e8ff' }};color:{{ '#fff' if grp==g else '#6b21a8' }}">{{ g }}</a>{% endfor %}{% if not groups %}<span style="font-size:11px;color:#64748b">Tip: Name units like "Block A - 101" to auto-group</span>{% endif %}</div>
+{% if grp_stats %}
+<div style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px">
+  {% for gs in grp_stats %}
+  <div style="background:#fff;border:1px solid {{ '#6b21a8' if grp==gs.name else '#e9d5ff' }};border-radius:8px;padding:8px;font-size:11px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <strong style="color:#4c1d95;font-size:12px">{{ gs.name }}</strong>
+      <span style="background:#f3e8ff;color:#6b21a8;padding:1px 6px;border-radius:10px;font-weight:700">{{ gs.units }} units</span>
+    </div>
+    <div style="color:#16a34a">Collected: <b>KES {{ "{:,.0f}".format(gs.collected) }}</b></div>
+    <div style="color:#dc2626">Pending: <b>KES {{ "{:,.0f}".format(gs.pending) }}</b></div>
+    <div style="color:#64748b;margin-bottom:6px">Expected: KES {{ "{:,.0f}".format(gs.expected) }}</div>
+    <div style="display:flex;gap:4px">
+      <a href="/export/group?grp={{ gs.name|urlencode }}&fmt=csv" class="btn-sm" style="flex:1;text-align:center;padding:5px;background:#1e293b;color:#fff;font-size:10px">⬇ CSV</a>
+      <a href="/export/group?grp={{ gs.name|urlencode }}" class="btn-sm" style="flex:1;text-align:center;padding:5px;background:#6b21a8;color:#fff;font-size:10px">📄 PDF / Statement</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
 {% if grp_stats %}
 <div style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px">
   {% for gs in grp_stats %}
