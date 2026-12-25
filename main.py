@@ -1,3 +1,4 @@
+import re
 import os, sqlite3
 from datetime import date, datetime, timedelta
 from functools import wraps
@@ -183,7 +184,12 @@ def home():
         c.commit()
         return redirect(url_for("home"))
     q, tab = request.args.get("q", "").strip().lower(), request.args.get("tab", "all")
-    recs = [{**enrich(r, u), "months": month_ledger(r, u)} for r in c.execute("SELECT * FROM records WHERE uid=? ORDER BY due ASC", (u["id"],)).fetchall()]
+    def _nat_key(rec):
+        uid_txt = (rec.get("unit_id") or "").strip().lower()
+        return [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', uid_txt)]
+
+    recs = [{**enrich(r, u), "months": month_ledger(r, u)} for r in c.execute("SELECT * FROM records WHERE uid=?", (u["id"],)).fetchall()]
+    recs.sort(key=_nat_key)
     all_recs_full = list(recs)
     unpaid_tot, over_cnt, coll_tot = sum(r["bal"] for r in recs if r["bal"] > 0), sum(1 for r in recs if r["st"] == "OVERDUE"), sum(float(r["paid"]) for r in recs)
     if q: recs = [r for r in recs if q in r["name"].lower() or q in (r["unit_id"] or "").lower() or q in (r["mpesa_ref"] or "").lower()]
