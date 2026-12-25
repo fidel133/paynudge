@@ -184,6 +184,7 @@ def home():
         return redirect(url_for("home"))
     q, tab = request.args.get("q", "").strip().lower(), request.args.get("tab", "all")
     recs = [{**enrich(r, u), "months": month_ledger(r, u)} for r in c.execute("SELECT * FROM records WHERE uid=? ORDER BY due ASC", (u["id"],)).fetchall()]
+    all_recs_full = list(recs)
     unpaid_tot, over_cnt, coll_tot = sum(r["bal"] for r in recs if r["bal"] > 0), sum(1 for r in recs if r["st"] == "OVERDUE"), sum(float(r["paid"]) for r in recs)
     if q: recs = [r for r in recs if q in r["name"].lower() or q in (r["unit_id"] or "").lower() or q in (r["mpesa_ref"] or "").lower()]
     if tab == "overdue": recs = [r for r in recs if r["st"] == "OVERDUE"]
@@ -194,7 +195,7 @@ def home():
     grp_stats = []
     if plan_key == "agency" and groups:
         for g in groups:
-            g_recs = [r for r in recs if (r.get("unit_id") or "").startswith(g)]
+            g_recs = [r for r in all_recs_full if (r.get("unit_id") or "").startswith(g)]
             grp_stats.append({
                 "name": g,
                 "units": len(g_recs),
