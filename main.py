@@ -207,7 +207,7 @@ def home():
                 "units": len(g_recs),
                 "collected": sum(float(r["paid"]) for r in g_recs),
                 "pending": sum(float(r["bal"]) for r in g_recs if r["bal"] > 0),
-                "expected": sum(float(r["c1"]) + float(r["c2"]) for r in g_recs),
+                "expected": sum(float(r["paid"]) + max(0.0, float(r["bal"])) for r in g_recs),
             })
     if grp and plan_key == "agency":
         recs = [r for r in recs if (r.get("unit_id") or "").startswith(grp)]
@@ -265,14 +265,14 @@ def export(target):
     if target == "all":
         recs = c.execute("SELECT * FROM records WHERE uid=?", (session["uid"],)).fetchall()
     elif target == "group":
-        if get_plan_info(u)[0] != "agency":
+        if get_plan_info(dict(u))[0] != "agency":
             flash("Single-property export requires the KES 2,000 Agency plan.")
             return redirect(url_for("home"))
         all_recs = c.execute("SELECT * FROM records WHERE uid=?", (session["uid"],)).fetchall()
-        recs = [r for r in all_recs if (r["unit_id"] or "").startswith(grp_name)]
+        recs = [r for r in all_recs if (dict(r).get("unit_id") or "").startswith(grp_name)]
     else:
         recs = c.execute("SELECT * FROM records WHERE id=? AND uid=?", (target, session["uid"])).fetchall()
-    recs = sorted([enrich(r, u) for r in recs], key=lambda x: [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', (x.get("unit_id") or "").strip().lower())])
+    recs = sorted([{**enrich(r, u), "months": month_ledger(r, u)} for r in recs], key=lambda x: [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', (x.get("unit_id") or "").strip().lower())])
     if request.args.get("fmt") == "csv":
         lines = [f"{u['id_lbl']},Name,Phone,{u['c1_lbl']},{u['c2_lbl']},Paid,Balance,Due,Ref,Status"] + [f"{r['unit_id']},{r['name']},{r['phone']},{r['c1']},{r['c2']},{r['paid']},{r['bal']},{r['due']},{r['mpesa_ref']},{r['st']}" for r in recs]
         safe_tag = "".join(ch if ch.isalnum() else "_" for ch in (grp_name if target == "group" and grp_name else u["biz"]))
