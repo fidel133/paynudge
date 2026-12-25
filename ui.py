@@ -210,7 +210,7 @@ LAND_UI = """<div class="panel" style="text-align:center;padding:24px 16px">
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
     <a href="/register" class="btn-dark" style="margin:0;text-decoration:none">Start Free (30 Days)</a>
     <a href="/login" class="btn-sm" style="padding:11px;font-size:14px">Sign In</a>
-  </div>
+  </div><div style="margin-top:12px;font-size:13px;color:#475569">Need help or a quick demo? <a href="https://wa.me." target="_blank" style="color:#16a34a;font-weight:bold;text-decoration:underline">Chat on WhatsApp (0733 500 407)</a></div>
 </div>
 
 <div class="panel" style="background:#f8fafc">
