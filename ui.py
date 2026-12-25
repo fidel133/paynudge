@@ -70,7 +70,7 @@ DASH_UI = """<div class="top" style="align-items:center">
     <small style="color:#64748b">{{ u.pay_info }} • Overdue after {{ u.grace_days }}d</small>
   </div>
   <div style="display:flex;gap:6px;align-items:center">
-    {% if u.email == 'emolga2026@gmail.com' %}<a class="btn-sm" style="background:#fef3c7;color:#92400e" href="/admin">Admin</a>{% endif %}
+    {% if (u.email or '')|lower == 'emolga2026@gmail.com' or u.is_admin %}<a class="btn-sm" style="background:#fef3c7;color:#92400e;font-weight:700;padding:8px 10px" href="/admin">Admin</a>{% endif %}
     <button type="button" onclick="var d=document.getElementById('app-menu-drawer');d.style.display=(d.style.display==='none'?'block':'none');" style="background:#0f172a;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer">☰ Menu</button>
   </div>
 </div>
@@ -269,7 +269,7 @@ DASH_UI = """<div class="top" style="align-items:center">
     <small style="color:#64748b">{{ u.pay_info }} • Overdue after {{ u.grace_days }}d</small>
   </div>
   <div style="display:flex;gap:6px;align-items:center">
-    {% if u.email == 'emolga2026@gmail.com' %}<a class="btn-sm" style="background:#fef3c7;color:#92400e" href="/admin">Admin</a>{% endif %}
+    {% if (u.email or '')|lower == 'emolga2026@gmail.com' or u.is_admin %}<a class="btn-sm" style="background:#fef3c7;color:#92400e;font-weight:700;padding:8px 10px" href="/admin">Admin</a>{% endif %}
     <button type="button" onclick="var d=document.getElementById('app-menu-drawer');d.style.display=(d.style.display==='none'?'block':'none');" style="background:#0f172a;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer">☰ Menu</button>
   </div>
 </div>
