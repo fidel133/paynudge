@@ -411,22 +411,4 @@ PRO_BOX = """<div id="pro-box-wrap" id="pro-box-wrap" class="panel" style="backg
   {% endfor %}
 </div>
 {% endif %}
-{% if grp_stats %}
-<div style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px">
-  {% for gs in grp_stats %}
-  <div style="background:#fff;border:1px solid {{ '#6b21a8' if grp==gs.name else '#e9d5ff' }};border-radius:8px;padding:8px;font-size:11px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-      <strong style="color:#4c1d95;font-size:12px">{{ gs.name }}</strong>
-      <span style="background:#f3e8ff;color:#6b21a8;padding:1px 6px;border-radius:10px;font-weight:700">{{ gs.units }} units</span>
-    </div>
-    <div style="color:#16a34a">Collected: <b>KES {{ "{:,.0f}".format(gs.collected) }}</b></div>
-    <div style="color:#dc2626">Pending: <b>KES {{ "{:,.0f}".format(gs.pending) }}</b></div>
-    <div style="color:#64748b;margin-bottom:6px">Expected: KES {{ "{:,.0f}".format(gs.expected) }}</div>
-    <div style="display:flex;gap:4px">
-      <a href="/export/group?grp={{ gs.name|urlencode }}&fmt=csv" class="btn-sm" style="flex:1;text-align:center;padding:5px;background:#1e293b;color:#fff;font-size:10px">⬇ CSV</a>
-      <a href="/export/group?grp={{ gs.name|urlencode }}" class="btn-sm" style="flex:1;text-align:center;padding:5px;background:#6b21a8;color:#fff;font-size:10px">📄 PDF / Statement</a>
-    </div>
-  </div>
-  {% endfor %}
-</div>
-{% endif %}{% else %}<div style="margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;font-size:11px;color:#6b21a8;text-align:center"><b>Agency Exclusive (KES 2,000):</b> Auto-group &amp; filter units by Building / Plot</div>{% endif %}<div style="font-size:11px;color:#64748b;margin-top:6px;text-align:center">Send M-Pesa to <b>0733500407</b> <button type="button" onclick="navigator.clipboard.writeText('0733500407');this.innerText='Copied!';setTimeout(()=>this.innerText='Copy',1500)" style="padding:2px 7px;font-size:10px;border:1px solid #94a3b8;border-radius:6px;background:#fff;cursor:pointer;margin-left:3px">Copy</button>, then tap a plan above to confirm on WhatsApp</div></div>"""
+{% else %}<div style="margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;font-size:11px;color:#6b21a8;text-align:center"><b>Agency Exclusive (KES 2,000):</b> Auto-group &amp; filter units by Building / Plot</div>{% endif %}<div style="font-size:11px;color:#64748b;margin-top:6px;text-align:center">Send M-Pesa to <b>0733500407</b> <button type="button" onclick="navigator.clipboard.writeText('0733500407');this.innerText='Copied!';setTimeout(()=>this.innerText='Copy',1500)" style="padding:2px 7px;font-size:10px;border:1px solid #94a3b8;border-radius:6px;background:#fff;cursor:pointer;margin-left:3px">Copy</button>, then tap a plan above to confirm on WhatsApp</div></div>"""
