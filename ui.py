@@ -148,7 +148,7 @@ document.getElementById("q-btn")?.addEventListener("click", ()=>{ setTimeout(nex
 <form method="post" action="/pay/{{ r.id }}"><input class="mini-in" name="amt" type="number" step="1" placeholder="Amt (blank=full)">
 <input class="mini-in" name="ref" placeholder="M-Pesa Code or Paste SMS" oninput="parseMpesa(this)"><button class="btn-dark" style="margin:0;padding:7px;font-size:12px">Record Pay</button></form>
 <div class="links">{% if r.paid > 0 %}<a href="/rcpt/{{ r.id }}" style="color:#16a34a">Receipt</a>{% endif %}<a href="/edit/{{ r.id }}" style="color:#4f46e5">Edit</a><a href="/export/{{ r.id }}" style="color:#0284c7">Statement</a><a href="/del/{{ r.id }}" style="color:#dc2626">Delete</a></div></div></div>
-{% else %}<div class="panel" style="grid-column:1/-1">No records found.</div>{% endfor %}</div>"""
+{% else %}<div class="panel" style="grid-column:1/-1">No records found.</div>{% endfor %}</div><script>function filterAdm(){var q=(document.getElementById("admQ").value||"").trim().toLowerCase(),n=0;document.querySelectorAll(".adm-card").forEach(function(c){var ok=!q||c.dataset.q.indexOf(q)!==-1;c.style.display=ok?"":"none";if(ok)n++;});var el=document.getElementById("admCnt");if(el)el.textContent=n;}</script>"""
 
 EXP_UI = """<div class="top no-print" style="gap:6px">
   <button id="img-btn" onclick="saveImg()" class="btn-dark" style="margin:0;padding:8px;background:#16a34a">Save Receipt Image</button>
@@ -185,8 +185,8 @@ EDIT_UI = """<div class="panel"><div class="top"><h3 style="margin:0">Edit Recor
 </div><button class="btn-dark">Save Updates</button></form></div>"""
 
 
-ADMIN_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Admin: Businesses ({{ all_users|length }})</h2><a href="/" class="btn-sm">Back</a></div><hr>
-{% for b in all_users %}<div class="panel" style="border:1px solid #e2e8f0"><div class="top"><div><b>{{ b.biz }}</b> <span class="unit-tag" style="white-space:nowrap" style="background:{{ '#16a34a' if b.expires_at >= today else '#dc2626' }}">EXP: {{ b.expires_at }}</span><br><small>{{ b.email }} • {{ b.cnt }} records</small></div>
+ADMIN_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Admin: Businesses (<span id="admCnt">{{ all_users|length }}</span>)</h2><a href="/" class="btn-sm">Back</a></div><div style="display:flex;gap:8px;margin:10px 0 12px"><input id="admQ" type="search" placeholder="Search business name or email..." oninput="filterAdm()" onkeydown="if(event.key==='Enter'){event.preventDefault();filterAdm();}" style="flex:1;margin:0"><button type="button" class="btn-dark" onclick="filterAdm()" style="width:auto;padding:10px 14px;margin:0">Search</button></div><hr>
+{% for b in all_users %}<div class="panel adm-card" data-q="{{ (b.biz ~ ' ' ~ b.email)|lower }}" style="border:1px solid #e2e8f0"><div class="top"><div><b>{{ b.biz }}</b> <span class="unit-tag" style="white-space:nowrap" style="background:{{ '#16a34a' if b.expires_at >= today else '#dc2626' }}">EXP: {{ b.expires_at }}</span><br><small>{{ b.email }} • {{ b.cnt }} records</small></div>
 </div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center"><a class="btn-sm" style="background:#dcfce7;color:#15803d;padding:6px 0" href="/admin/renew_plan/{{ b.id }}/lite?key={{ key }}">+400</a><a class="btn-sm" style="background:#dbeafe;color:#1d4ed8;padding:6px 0" href="/admin/renew_plan/{{ b.id }}/standard?key={{ key }}">+900</a><a class="btn-sm" style="background:#fef3c7;color:#b45309;padding:6px 0" href="/admin/renew_plan/{{ b.id }}/pro?key={{ key }}">+1500</a><a class="btn-sm" style="background:#f3e8ff;color:#6b21a8;padding:6px 0" href="/admin/renew_plan/{{ b.id }}/agency?key={{ key }}">+2000</a></div></div>{% endfor %}</div>"""
 
 HIST_UI = """<div class="panel"><div class="top"><h2 style="margin:0">Archived Past Months</h2><a href="/" class="btn-sm">Back</a></div><hr>
