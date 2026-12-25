@@ -331,14 +331,28 @@ def wa_go(rid):
     m_line = f"\n• Paid Months: {paid_m}\n• Unpaid Months: {due_m}"
     pay_line = f"\nPay via: {u['pay_info']}. Thank you." if u["pay_info"] else "\nThank you."
     pay_line += "" if u["plan"] == "pro" else "\n\n— Sent via PayNudge Kenya (https://paynudge-h8aq.onrender.com)"
-    msg = (
-        f"Hello {r['name']} ({u['id_lbl']}: {r['unit_id'] or '-'}), reminder from {u['biz']}:\n"
-        f"• {u['c1_lbl']}: KES {float(r['c1']):,.0f}\n"
-        f"• {u['c2_lbl']}: KES {float(r['c2']):,.0f}\n"
-        f"• Paid: KES {float(r['paid']):,.0f}\n"
-        f"Balance Due: KES {info['bal']:,.0f} (Due: {r['due']}).{m_line}"
-        f"{pay_line}"
-    )
+    overpaid = max(0.0, float(r["paid"]) - float(info["tot"]))
+    if overpaid > 0:
+        footer = "" if u["plan"] == "pro" else "\n— Sent via PayNudge Kenya (https://onrender.com)"
+        msg = (
+            f"Asante {r['name']} ({u['id_lbl']}: {r['unit_id'] or '-'})! Thank you for your payment to {u['biz']}.\n"
+            f"• {u['c1_lbl']}: KES {float(r['c1']):,.0f}\n"
+            f"• {u['c2_lbl']}: KES {float(r['c2']):,.0f}\n"
+            f"• Total Billed: KES {info['tot']:,.0f}\n"
+            f"• Paid: KES {float(r['paid']):,.0f}\n"
+            f"• Overpayment Credit: KES {overpaid:,.0f} (credited toward your next bill)\n"
+            f"• Balance Due: KES 0{m_line}\n"
+            f"We truly appreciate your prompt payment!{footer}"
+        )
+    else:
+        msg = (
+            f"Hello {r['name']} ({u['id_lbl']}: {r['unit_id'] or '-'}), reminder from {u['biz']}:\n"
+            f"• {u['c1_lbl']}: KES {float(r['c1']):,.0f}\n"
+            f"• {u['c2_lbl']}: KES {float(r['c2']):,.0f}\n"
+            f"• Paid: KES {float(r['paid']):,.0f}\n"
+            f"• Balance Due: KES {info['bal']:,.0f} (Due: {r['due']}).{m_line}"
+            f"{pay_line}"
+        )
     phone = "".join(filter(str.isdigit, r["phone"]))
     if phone.startswith("0") and len(phone) == 10: phone = "254" + phone[1:]
     elif len(phone) == 9 and phone[0] in ("7", "1"): phone = "254" + phone
