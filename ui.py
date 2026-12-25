@@ -125,7 +125,7 @@ document.getElementById("q-btn")?.addEventListener("click", ()=>{ setTimeout(nex
 EXP_UI = """<div class="top no-print" style="gap:6px">
   <button id="img-btn" onclick="saveImg()" class="btn-dark" style="margin:0;padding:8px;background:#16a34a">Save Receipt Image</button>
   <button onclick="window.print()" class="btn-dark" style="margin:0;padding:8px">Print / PDF</button>
-  <a href="/export/{{ target }}?fmt=csv" class="btn-sm" style="padding:9px 12px">Excel</a>
+  <a href="/export/{{ target }}?fmt=csv{% if grp_name %}&grp={{ grp_name|urlencode }}{% endif %}" class="btn-sm" style="padding:9px 12px">Excel / CSV</a>
   <a href="/" class="btn-sm" style="padding:9px 12px">Back</a>
 </div>
 <div class="panel" style="background:#fff">
@@ -335,4 +335,23 @@ PRO_BOX = """<div class="panel" style="background:{{ '#fef2f2' if expired else (
 <a href="/subscribe?plan=standard" class="btn-sm" style="background:#dbeafe;color:#1d4ed8;padding:8px 4px;border-radius:8px;text-decoration:none"><small style="font-weight:700;text-transform:uppercase;letter-spacing:.4px">Growth</small><br><b style="font-size:14px">KES 900</b><br><small>7–20 units</small></a>
 <a href="/subscribe?plan=pro" class="btn-sm" style="background:#fef3c7;color:#b45309;padding:8px 4px;border-radius:8px;text-decoration:none"><small style="font-weight:700;text-transform:uppercase;letter-spacing:.4px">Business Pro</small><br><b style="font-size:14px">KES 1,500</b><br><small>21–50 units</small></a>
 <a href="/subscribe?plan=agency" class="btn-sm" style="background:#f3e8ff;color:#6b21a8;padding:8px 4px;border-radius:8px;text-decoration:none"><small style="font-weight:700;text-transform:uppercase;letter-spacing:.4px">Agency</small><br><b style="font-size:14px">KES 2,000</b><br><small>Unlimited + Folders</small></a>
-</div>{% if plan_key == 'agency' %}<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;display:flex;gap:5px;flex-wrap:wrap;align-items:center"><span style="font-size:11px;font-weight:700;color:#6b21a8">Properties:</span><a href="/" class="btn-sm" style="font-size:11px;padding:3px 8px;background:{{ '#6b21a8' if not grp else '#f3e8ff' }};color:{{ '#fff' if not grp else '#6b21a8' }}">All</a>{% for g in groups %}<a href="/?grp={{ g }}" class="btn-sm" style="font-size:11px;padding:3px 8px;background:{{ '#6b21a8' if grp==g else '#f3e8ff' }};color:{{ '#fff' if grp==g else '#6b21a8' }}">{{ g }}</a>{% endfor %}{% if not groups %}<span style="font-size:11px;color:#64748b">Tip: Name units like "Block A - 101" to auto-group</span>{% endif %}</div>{% else %}<div style="margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;font-size:11px;color:#6b21a8;text-align:center"><b>Agency Exclusive (KES 2,000):</b> Auto-group &amp; filter units by Building / Plot</div>{% endif %}<div style="font-size:11px;color:#64748b;margin-top:6px;text-align:center">Send M-Pesa to <b>0733500407</b> <button type="button" onclick="navigator.clipboard.writeText('0733500407');this.innerText='Copied!';setTimeout(()=>this.innerText='Copy',1500)" style="padding:2px 7px;font-size:10px;border:1px solid #94a3b8;border-radius:6px;background:#fff;cursor:pointer;margin-left:3px">Copy</button>, then tap a plan above to confirm on WhatsApp</div></div>"""
+</div>{% if plan_key == 'agency' %}<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;display:flex;gap:5px;flex-wrap:wrap;align-items:center"><span style="font-size:11px;font-weight:700;color:#6b21a8">Properties:</span><a href="/" class="btn-sm" style="font-size:11px;padding:3px 8px;background:{{ '#6b21a8' if not grp else '#f3e8ff' }};color:{{ '#fff' if not grp else '#6b21a8' }}">All</a>{% for g in groups %}<a href="/?grp={{ g }}" class="btn-sm" style="font-size:11px;padding:3px 8px;background:{{ '#6b21a8' if grp==g else '#f3e8ff' }};color:{{ '#fff' if grp==g else '#6b21a8' }}">{{ g }}</a>{% endfor %}{% if not groups %}<span style="font-size:11px;color:#64748b">Tip: Name units like "Block A - 101" to auto-group</span>{% endif %}</div>
+{% if grp_stats %}
+<div style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px">
+  {% for gs in grp_stats %}
+  <div style="background:#fff;border:1px solid {{ '#6b21a8' if grp==gs.name else '#e9d5ff' }};border-radius:8px;padding:8px;font-size:11px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <strong style="color:#4c1d95;font-size:12px">{{ gs.name }}</strong>
+      <span style="background:#f3e8ff;color:#6b21a8;padding:1px 6px;border-radius:10px;font-weight:700">{{ gs.units }} units</span>
+    </div>
+    <div style="color:#16a34a">Collected: <b>KES {{ "{:,.0f}".format(gs.collected) }}</b></div>
+    <div style="color:#dc2626">Pending: <b>KES {{ "{:,.0f}".format(gs.pending) }}</b></div>
+    <div style="color:#64748b;margin-bottom:6px">Expected: KES {{ "{:,.0f}".format(gs.expected) }}</div>
+    <div style="display:flex;gap:4px">
+      <a href="/export/group?grp={{ gs.name|urlencode }}&fmt=csv" class="btn-sm" style="flex:1;text-align:center;padding:5px;background:#1e293b;color:#fff;font-size:10px">⬇ CSV</a>
+      <a href="/export/group?grp={{ gs.name|urlencode }}" class="btn-sm" style="flex:1;text-align:center;padding:5px;background:#6b21a8;color:#fff;font-size:10px">📄 PDF / Statement</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}{% else %}<div style="margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;font-size:11px;color:#6b21a8;text-align:center"><b>Agency Exclusive (KES 2,000):</b> Auto-group &amp; filter units by Building / Plot</div>{% endif %}<div style="font-size:11px;color:#64748b;margin-top:6px;text-align:center">Send M-Pesa to <b>0733500407</b> <button type="button" onclick="navigator.clipboard.writeText('0733500407');this.innerText='Copied!';setTimeout(()=>this.innerText='Copy',1500)" style="padding:2px 7px;font-size:10px;border:1px solid #94a3b8;border-radius:6px;background:#fff;cursor:pointer;margin-left:3px">Copy</button>, then tap a plan above to confirm on WhatsApp</div></div>"""

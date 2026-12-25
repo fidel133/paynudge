@@ -191,9 +191,20 @@ def home():
     elif tab == "paid": recs = [r for r in recs if r["bal"] <= 0]
     grp = request.args.get("grp", "").strip()
     groups = sorted({(r["unit_id"].split("-")[0].split("/")[0].strip()) for r in recs if r.get("unit_id") and ("-" in r["unit_id"] or "/" in r["unit_id"])})
+    grp_stats = []
+    if plan_key == "agency" and groups:
+        for g in groups:
+            g_recs = [r for r in recs if (r.get("unit_id") or "").startswith(g)]
+            grp_stats.append({
+                "name": g,
+                "units": len(g_recs),
+                "collected": sum(float(r["paid"]) for r in g_recs),
+                "pending": sum(float(r["bal"]) for r in g_recs if r["bal"] > 0),
+                "expected": sum(float(r["c1"]) + float(r["c2"]) for r in g_recs),
+            })
     if grp and plan_key == "agency":
         recs = [r for r in recs if (r.get("unit_id") or "").startswith(grp)]
-    banner = render_template_string(PRO_BOX, u=u, days_left=max(days_left,0), expired=expired, p_info=p_info, cur_cnt=cur_cnt, plan_key=plan_key, groups=groups, grp=grp)
+    banner = render_template_string(PRO_BOX, u=u, days_left=max(days_left,0), expired=expired, p_info=p_info, cur_cnt=cur_cnt, plan_key=plan_key, groups=groups, grp=grp, grp_stats=grp_stats)
     next_over = next((r for r in recs if r["st"] == "OVERDUE" and not r["reminded_at"]), next((r for r in recs if r["st"] == "OVERDUE"), None))
     body = banner + render_template_string(DASH_UI, u=u, recs=recs, q=q, tab=tab, unpaid_tot=unpaid_tot, over_cnt=over_cnt, coll_tot=coll_tot, next_over=next_over)
     return render_template_string(PAGE, content=body)
@@ -243,13 +254,25 @@ def export(target):
         return redirect(url_for("home"))
     c = db()
     u = c.execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone()
-    rows = c.execute("SELECT * FROM records WHERE uid=?", (u["id"],)).fetchall() if target == "all" else c.execute("SELECT * FROM records WHERE id=? AND uid=?", (target, u["id"])).fetchall()
-    recs = [enrich(r, u) for r in rows]
+    grp_name = request.args.get("grp", "").strip()
+    if target == "all":
+        recs = c.execute("SELECT * FROM records WHERE uid=?", (session["uid"],)).fetchall()
+    elif target == "group":
+        if get_plan_info(u)[0] != "agency":
+            flash("Single-property export requires the KES 2,000 Agency plan.")
+            return redirect(url_for("home"))
+        all_recs = c.execute("SELECT * FROM records WHERE uid=?", (session["uid"],)).fetchall()
+        recs = [r for r in all_recs if (r["unit_id"] or "").startswith(grp_name)]
+    else:
+        recs = c.execute("SELECT * FROM records WHERE id=? AND uid=?", (target, session["uid"])).fetchall()
+    recs = [enrich(r, u) for r in recs]
     if request.args.get("fmt") == "csv":
         lines = [f"{u['id_lbl']},Name,Phone,{u['c1_lbl']},{u['c2_lbl']},Paid,Balance,Due,Ref,Status"] + [f"{r['unit_id']},{r['name']},{r['phone']},{r['c1']},{r['c2']},{r['paid']},{r['bal']},{r['due']},{r['mpesa_ref']},{r['st']}" for r in recs]
-        return Response("\n".join(lines), mimetype="text/csv", headers={"Content-Disposition": f"attachment;filename={u['biz']}_report.csv"})
-    title = "All Records" if target == "all" else (recs[0]["name"] if recs else "Statement")
-    body = render_template_string(EXP_UI, u=u, recs=recs, target=target, title=title, today=date.today().isoformat(), coll=sum(float(r["paid"]) for r in recs), due_tot=sum(r["bal"] for r in recs))
+        safe_tag = "".join(ch if ch.isalnum() else "_" for ch in (grp_name if target == "group" and grp_name else u["biz"]))
+    return Response("
+".join(lines), mimetype="text/csv", headers={"Content-Disposition": f"attachment;filename={safe_tag}_report.csv"})
+    title = (f"Property: {grp_name}" if grp_name else "All Properties") if target == "group" else ("All Records" if target == "all" else (recs[0]["name"] if recs else "Statement"))
+    body = render_template_string(EXP_UI, grp_name=grp_name, u=u, recs=recs, target=target, title=title, today=date.today().isoformat(), coll=sum(float(r["paid"]) for r in recs), due_tot=sum(r["bal"] for r in recs))
     return render_template_string(PAGE, content=body)
 
 @app.route("/wa/<int:rid>")
