@@ -276,8 +276,7 @@ def export(target):
     if request.args.get("fmt") == "csv":
         lines = [f"{u['id_lbl']},Name,Phone,{u['c1_lbl']},{u['c2_lbl']},Paid,Balance,Due,Ref,Status"] + [f"{r['unit_id']},{r['name']},{r['phone']},{r['c1']},{r['c2']},{r['paid']},{r['bal']},{r['due']},{r['mpesa_ref']},{r['st']}" for r in recs]
         safe_tag = "".join(ch if ch.isalnum() else "_" for ch in (grp_name if target == "group" and grp_name else u["biz"]))
-    return Response("
-".join(lines), mimetype="text/csv", headers={"Content-Disposition": f"attachment;filename={safe_tag}_report.csv"})
+    return Response("\n".join(lines), mimetype="text/csv", headers={"Content-Disposition": f"attachment;filename={safe_tag}_report.csv"})
     title = (f"Property: {grp_name}" if grp_name else "All Properties") if target == "group" else ("All Records" if target == "all" else (recs[0]["name"] if recs else "Statement"))
     body = render_template_string(EXP_UI, grp_name=grp_name, u=u, recs=recs, target=target, title=title, today=date.today().isoformat(), coll=sum(float(r["paid"]) for r in recs), due_tot=sum(r["bal"] for r in recs))
     return render_template_string(PAGE, content=body)
