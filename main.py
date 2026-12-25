@@ -488,6 +488,12 @@ def wa_rcpt(rid):
     return redirect("whatsapp://send?" + urlencode({"phone": phone, "text": msg}))
 
 
+
+import traceback
+@app.errorhandler(500)
+def show_err(e):
+    return "<pre>" + traceback.format_exc() + "</pre>", 500
+
 if __name__ == "__main__":
     setup_db()
     app.run(host="0.0.0.0", port=5000, debug=True)
