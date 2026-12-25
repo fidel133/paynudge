@@ -344,18 +344,25 @@ def wa_go(rid):
     elif len(phone) == 9 and phone[0] in ("7", "1"): phone = "254" + phone
     return redirect("whatsapp://send?" + urlencode({"phone": phone, "text": msg}))
 
+def _is_super_admin():
+    uid = session.get("uid")
+    if not uid:
+        return False
+    u = db().execute("SELECT email FROM users WHERE id=?", (uid,)).fetchone()
+    return bool(u and (dict(u).get("email") or "").strip().lower() == "fnorvine@gmail.com")
+
 @app.route("/admin")
 def admin_panel():
-    key = request.args.get("key", "")
-    if key != os.environ.get("ADMIN_KEY", "emolga2026"): return "Unauthorized", 403
+    if not _is_super_admin(): return "Unauthorized", 403
+    key = request.args.get("key", os.environ.get("ADMIN_KEY", "emolga2026"))
     c = db()
     all_users = c.execute("SELECT u.*, (SELECT COUNT(*) FROM records r WHERE r.uid=u.id) as cnt FROM users u ORDER BY u.id DESC").fetchall()
     return render_template_string(PAGE, content=render_template_string(ADMIN_UI, all_users=all_users, key=key, today=date.today().isoformat()))
 
 @app.route("/admin/renew/<int:uid>")
 def admin_renew(uid):
-    key = request.args.get("key", "")
-    if key != os.environ.get("ADMIN_KEY", "emolga2026"): return "Unauthorized", 403
+    if not _is_super_admin(): return "Unauthorized", 403
+    key = request.args.get("key", os.environ.get("ADMIN_KEY", "emolga2026"))
     c = db()
     u = c.execute("SELECT expires_at FROM users WHERE id=?", (uid,)).fetchone()
     if u:
