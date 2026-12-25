@@ -474,26 +474,30 @@ def wa_rcpt(rid):
     if not r: return redirect(url_for("home"))
     info = enrich(r, u)
     ref_line = f"\n• M-Pesa Ref: {r['mpesa_ref']}" if r["mpesa_ref"] else ""
-    msg = (
-        f"Payment Receipt from {u['biz']}:\n"
-        f"Hello {r['name']} ({u['id_lbl']}: {r['unit_id'] or '-'}), we confirm receipt of your payment:\n"
-        f"• Total Billed: KES {info['tot']:,.0f}\n"
-        f"• Amount Paid: KES {float(r['paid']):,.0f}{ref_line}\n"
-        f"• Balance Remaining: KES {info['bal']:,.0f}\n"
-        f"Thank you for your business!"
-    )
+    overpaid = max(0.0, float(r['paid']) - float(info['tot']))
+    if overpaid > 0:
+        msg = (
+            f"Payment Receipt from {u['biz']}:\n"
+            f"Asante {r['name']} ({u['id_lbl']}: {r['unit_id'] or '-'})! Thank you so much for your prompt payment.\n"
+            f"- Total Billed: KES {info['tot']:,.0f}\n"
+            f"- Amount Paid: KES {float(r['paid']):,.0f}{ref_line}\n"
+            f"- Overpayment Credit: KES {overpaid:,.0f} (credited toward your next bill)\n"
+            f"- Balance Remaining: KES 0\n"
+            f"We truly appreciate your business!"
+        )
+    else:
+        msg = (
+            f"Payment Receipt from {u['biz']}:\n"
+            f"Hello {r['name']} ({u['id_lbl']}: {r['unit_id'] or '-'}), we confirm receipt of your payment.\n"
+            f"- Total Billed: KES {info['tot']:,.0f}\n"
+            f"- Amount Paid: KES {float(r['paid']):,.0f}{ref_line}\n"
+            f"- Balance Remaining: KES {max(0.0, float(info['bal'])):,.0f}\n"
+            f"Thank you for your business!"
+        )
     phone = "".join(filter(str.isdigit, r["phone"]))
     if phone.startswith("0") and len(phone) == 10: phone = "254" + phone[1:]
     elif len(phone) == 9 and phone[0] in ("7", "1"): phone = "254" + phone
     return redirect("whatsapp://send?" + urlencode({"phone": phone, "text": msg}))
-
-
-
-import traceback
-@app.errorhandler(500)
-def show_err(e):
-    return "<pre>" + traceback.format_exc() + "</pre>", 500
-
 if __name__ == "__main__":
     setup_db()
     app.run(host="0.0.0.0", port=5000, debug=True)
