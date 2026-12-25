@@ -287,6 +287,9 @@ def export(target):
         safe_tag = "".join(ch if ch.isalnum() else "_" for ch in (grp_name if target == "group" and grp_name else u["biz"]))
         return Response("\n".join(lines), mimetype="text/csv", headers={"Content-Disposition": f"attachment;filename={safe_tag}_report.csv"})
     title = (f"Property: {grp_name}" if grp_name else "All Properties") if target == "group" else ("All Records" if target == "all" else (recs[0]["name"] if recs else "Statement"))
+    _col = sum(float(r["paid"]) for r in recs)
+    _due = sum(float(r["bal"]) for r in recs)
+    _tot = sum(float(r["c1"]) + float(r["c2"]) for r in recs)
     body = render_template_string(
         EXP_UI,
         u=u,
@@ -295,8 +298,14 @@ def export(target):
         target=target,
         grp_name=grp_name,
         today=date.today().isoformat(),
-        col=sum(float(r["paid"]) for r in recs),
-        due_tot=sum(float(r["bal"]) for r in recs)
+        col=_col,
+        col_t=_col,
+        due=_due,
+        due_t=_due,
+        due_tot=_due,
+        bal_t=_due,
+        tot=_tot,
+        tot_t=_tot, coll=_col
     )
     return render_template_string(PAGE, content=body)
 
