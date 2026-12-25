@@ -82,7 +82,7 @@ DASH_UI = """<div class="top" style="align-items:center">
   </div>
   <div id="menu-pro-slot"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px">
-    <a class="btn-sm" style="text-align:center;padding:8px" href="/history">📅 Past Months</a>
+    {% if u.id == 1 or u.is_admin or "emolga" in ((u.email or "")|lower) %}<a class="btn-sm" style="text-align:center;padding:8px;background:#fef3c7;color:#92400e" href="/admin">🛡️ Admin</a>{% endif %}<a class="btn-sm" style="text-align:center;padding:8px" href="/history">📅 Past Months</a>
     <a class="btn-sm btn-blue" style="text-align:center;padding:8px" href="/export/all">📊 All Report</a>
     <a class="btn-sm" style="text-align:center;padding:8px;background:#fee2e2;color:#991b1b" href="/logout">🚪 Logout</a>
   </div>
@@ -281,7 +281,7 @@ DASH_UI = """<div class="top" style="align-items:center">
   </div>
   <div id="menu-pro-slot"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px">
-    <a class="btn-sm" style="text-align:center;padding:8px" href="/history">📅 Past Months</a>
+    {% if u.id == 1 or u.is_admin or "emolga" in ((u.email or "")|lower) %}<a class="btn-sm" style="text-align:center;padding:8px;background:#fef3c7;color:#92400e" href="/admin">🛡️ Admin</a>{% endif %}<a class="btn-sm" style="text-align:center;padding:8px" href="/history">📅 Past Months</a>
     <a class="btn-sm btn-blue" style="text-align:center;padding:8px" href="/export/all">📊 All Report</a>
     <a class="btn-sm" style="text-align:center;padding:8px;background:#fee2e2;color:#991b1b" href="/logout">🚪 Logout</a>
   </div>
