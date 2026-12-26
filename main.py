@@ -548,6 +548,14 @@ def wa_rcpt(rid):
     elif len(phone) == 9 and phone[0] in ("7", "1"): phone = "254" + phone
     return redirect("whatsapp://send?" + urlencode({"phone": phone, "text": msg}))
 
+
+@app.route("/db-check")
+def db_check():
+    is_pg = bool(os.environ.get("DATABASE_URL"))
+    rows = db().execute("SELECT id, owner_name, email FROM users ORDER BY id DESC LIMIT 10").fetchall()
+    return {"database": "Supabase PostgreSQL" if is_pg else "LOCAL SQLITE (WIPES ON DEPLOY!)", "users": rows}
+
+
 if __name__ == "__main__":
     setup_db()
     app.run(host="0.0.0.0", port=5000, debug=True)
