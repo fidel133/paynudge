@@ -142,6 +142,8 @@ def reset_month():
     period = date.today().strftime("%b %Y")
     for r in rows:
         info = enrich(r, u)
+    lg = c.execute("SELECT * FROM meter_logs WHERE record_id=? ORDER BY id DESC LIMIT 1", (rid,)).fetchone()
+    mtr_line = f"\n- Water ({lg['month_label']}): {int(float(lg['prev_reading'] or 0))} -> {int(float(lg['curr_reading'] or 0))} ({int(float(lg['units_used'] or 0))}u @ KES {int(float(lg['unit_rate'] or 0))})" if lg else ""
         c.execute("INSERT INTO history (uid,period,unit_id,name,c1,c2,paid,bal,due,mpesa_ref,st) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                   (u["id"], period, r["unit_id"], r["name"], r["c1"], r["c2"], r["paid"], info["bal"], r["due"], r["mpesa_ref"], info["st"]))
         c.execute("UPDATE records SET paid=0,mpesa_ref='',paid_date='',reminded_at='',due=? WHERE id=?", (next_month_iso(r["due"]), r["id"]))
@@ -394,7 +396,7 @@ def wa_go(rid):
     phone = "".join(filter(str.isdigit, r["phone"]))
     if phone.startswith("0") and len(phone) == 10: phone = "254" + phone[1:]
     elif len(phone) == 9 and phone[0] in ("7", "1"): phone = "254" + phone
-    return redirect("whatsapp://send?" + urlencode({"phone": phone, "text": msg}))
+    return redirect(f"https://wa.me{phone}?" + urlencode({"text": msg}))
 
 def _is_super_admin():
     uid = session.get("uid")
@@ -410,6 +412,20 @@ def admin_panel():
     c = db()
     all_users = c.execute("SELECT u.*, (SELECT COUNT(*) FROM records r WHERE r.uid=u.id) as cnt FROM users u ORDER BY LOWER(COALESCE(u.biz, '')) ASC, LOWER(COALESCE(u.email, '')) ASC").fetchall()
     return render_template_string(PAGE, content=render_template_string(ADMIN_UI, all_users=all_users, key=key, today=date.today().isoformat()))
+
+@app.route("/admin/delete/<int:uid>")
+def admin_delete(uid):
+    if not is_super_admin(): return "Unauthorized", 403
+    key = request.args.get("key", os.environ.get("ADMIN_KEY", "emolga2026"))
+    c = db()
+    u = c.execute("SELECT email FROM users WHERE id=?", (uid,)).fetchone()
+    if u and (u.get("email") or "").lower() not in ("lenzy@gmail.com", "fnorvine@gmail.com"):
+        c.execute("DELETE FROM meter_logs WHERE user_id=?", (uid,))
+        c.execute("DELETE FROM history WHERE uid=?", (uid,))
+        c.execute("DELETE FROM records WHERE uid=?", (uid,))
+        c.execute("DELETE FROM users WHERE id=?", (uid,))
+        c.commit()
+    return redirect(url_for("admin_panel", key=key))
 
 @app.route("/admin/renew/<int:uid>")
 def admin_renew(uid):
@@ -532,7 +548,7 @@ def wa_rcpt(rid):
             f"Payment Receipt from {u['biz']}:\n"
             f"Asante {r['name']} ({u['id_lbl']}: {r['unit_id'] or '-'})! Thank you so much for your prompt payment.\n"
             f"- Total Billed: KES {info['tot']:,.0f}\n"
-            f"- Amount Paid: KES {float(r['paid']):,.0f}{ref_line}\n"
+            f"- Amount Paid: KES {float(r['paid']):,.0f}{mtr_line}{ref_line}\n"
             f"- Overpayment Credit: KES {overpaid:,.0f} (credited toward your next bill)\n"
             f"- Balance Remaining: KES 0\n"
             f"We truly appreciate your business!"
@@ -542,14 +558,14 @@ def wa_rcpt(rid):
             f"Payment Receipt from {u['biz']}:\n"
             f"Hello {r['name']} ({u['id_lbl']}: {r['unit_id'] or '-'}), we confirm receipt of your payment.\n"
             f"- Total Billed: KES {info['tot']:,.0f}\n"
-            f"- Amount Paid: KES {float(r['paid']):,.0f}{ref_line}\n"
+            f"- Amount Paid: KES {float(r['paid']):,.0f}{mtr_line}{ref_line}\n"
             f"- Balance Remaining: KES {max(0.0, float(info['bal'])):,.0f}\n"
             f"Thank you for your business!"
         )
     phone = "".join(filter(str.isdigit, r["phone"]))
     if phone.startswith("0") and len(phone) == 10: phone = "254" + phone[1:]
     elif len(phone) == 9 and phone[0] in ("7", "1"): phone = "254" + phone
-    return redirect("whatsapp://send?" + urlencode({"phone": phone, "text": msg}))
+    return redirect(f"https://wa.me{phone}?" + urlencode({"text": msg}))
 
 
 
