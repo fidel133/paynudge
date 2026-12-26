@@ -1,3 +1,4 @@
+from flask import make_response
 import re
 import os, sqlite3
 from datetime import date, datetime, timedelta
@@ -645,17 +646,18 @@ def meters_csv():
     mos = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
     recs = c.execute("SELECT * FROM records WHERE uid=? ORDER BY unit_id ASC, id ASC", (u["id"],)).fetchall()
     logs = c.execute("SELECT * FROM meter_logs WHERE user_id=? ORDER BY id ASC", (u["id"],)).fetchall()
-    matrix, starts = {}, {r["id"]: int(r.get("last_meter") or 0) for r in recs}
+    n = lambda v: int(float(v or 0))
+    matrix, starts = {}, {r["id"]: n(r.get("last_meter")) for r in recs}
     for lg in logs:
         rid, ml = lg["record_id"], lg["month_label"]
-        matrix.setdefault(rid, {})[ml] = f"{int(lg['curr_reading'])} ({int(lg['units_used'])}u = KES {int(lg['total_bill'])})"
-        if ml == "Jan": starts[rid] = int(lg["prev_reading"])
+        matrix.setdefault(rid, {})[ml] = f"{n(lg.get('curr_reading'))} ({n(lg.get('units_used'))}u = KES {n(lg.get('total_bill'))})"
+        if ml == "Jan": starts[rid] = n(lg.get("prev_reading"))
     out = io.StringIO()
     w = csv.writer(out)
     w.writerow(["House", "Tenant", "Base Rent (KES)", "Prev Reading"] + mos)
     for r in recs:
         rid = r["id"]
-        w.writerow([r["unit_id"], r["name"], int(r.get("c1") or 0), starts.get(rid, 0)] + [matrix.get(rid, {}).get(m, "") for m in mos])
+        w.writerow([r["unit_id"], r["name"], int(float(r.get("c1") or 0)), starts.get(rid, 0)] + [matrix.get(rid, {}).get(m, "") for m in mos])
     resp = make_response(out.getvalue())
     resp.headers["Content-Disposition"] = "attachment; filename=PayNudge_12Month_Water_Sheet.csv"
     resp.headers["Content-Type"] = "text/csv"
