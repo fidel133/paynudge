@@ -639,11 +639,10 @@ def reset_pw():
     return render_template_string(PAGE, content=body, title="Reset Password")
 
 @app.route("/meters-csv")
+@guard
 def meters_csv():
-  try:
-    u = guard()
-    if not isinstance(u, dict): return u
     c = db()
+    u = {"id": session["uid"]}
     mos = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
     recs = c.execute("SELECT * FROM records WHERE uid=? ORDER BY unit_id ASC, id ASC", (u["id"],)).fetchall()
     logs = c.execute("SELECT * FROM meter_logs WHERE user_id=? ORDER BY id ASC", (u["id"],)).fetchall()
@@ -663,22 +662,19 @@ def meters_csv():
     resp.headers["Content-Disposition"] = "attachment; filename=PayNudge_12Month_Water_Sheet.csv"
     resp.headers["Content-Type"] = "text/csv"
     return resp
-  except Exception:
-    import traceback
-    return "<pre>" + traceback.format_exc() + "</pre>", 500
 
 
 
 @app.route("/delete-account", methods=["POST"])
+@guard
 def delete_account():
-    u = guard()
-    if not isinstance(u, dict): return u
+    c = db()
+    uid = session["uid"]
+    u = c.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
     pw = request.form.get("confirm_pw", "").strip()
-    if not check_password_hash(u["pw_hash"], pw):
+    if not u or not check_password_hash(u["pw_hash"], pw):
         flash("Incorrect password. Account not deleted.")
         return redirect("/")
-    c = db()
-    uid = u["id"]
     c.execute("DELETE FROM meter_logs WHERE user_id=?", (uid,))
     c.execute("DELETE FROM history WHERE uid=?", (uid,))
     c.execute("DELETE FROM records WHERE uid=?", (uid,))
