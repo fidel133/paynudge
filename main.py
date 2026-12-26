@@ -395,7 +395,7 @@ def wa_go(rid):
     phone = "".join(filter(str.isdigit, r["phone"]))
     if phone.startswith("0") and len(phone) == 10: phone = "254" + phone[1:]
     elif len(phone) == 9 and phone[0] in ("7", "1"): phone = "254" + phone
-    return redirect(f"https://wa.me{phone}?" + urlencode({"text": msg}))
+    return redirect(f"https://wa.me/{phone}?" + urlencode({"text": msg}))
 
 def _is_super_admin():
     uid = session.get("uid")
@@ -566,7 +566,7 @@ def wa_rcpt(rid):
     phone = "".join(filter(str.isdigit, r["phone"]))
     if phone.startswith("0") and len(phone) == 10: phone = "254" + phone[1:]
     elif len(phone) == 9 and phone[0] in ("7", "1"): phone = "254" + phone
-    return redirect(f"https://wa.me{phone}?" + urlencode({"text": msg}))
+    return redirect(f"https://wa.me/{phone}?" + urlencode({"text": msg}))
 
 
 
