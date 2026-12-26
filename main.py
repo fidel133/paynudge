@@ -640,6 +640,7 @@ def reset_pw():
 
 @app.route("/meters-csv")
 def meters_csv():
+  try:
     u = guard()
     if not isinstance(u, dict): return u
     c = db()
@@ -662,7 +663,30 @@ def meters_csv():
     resp.headers["Content-Disposition"] = "attachment; filename=PayNudge_12Month_Water_Sheet.csv"
     resp.headers["Content-Type"] = "text/csv"
     return resp
+  except Exception:
+    import traceback
+    return "<pre>" + traceback.format_exc() + "</pre>", 500
 
+
+
+@app.route("/delete-account", methods=["POST"])
+def delete_account():
+    u = guard()
+    if not isinstance(u, dict): return u
+    pw = request.form.get("confirm_pw", "").strip()
+    if not check_password_hash(u["pw_hash"], pw):
+        flash("Incorrect password. Account not deleted.")
+        return redirect("/")
+    c = db()
+    uid = u["id"]
+    c.execute("DELETE FROM meter_logs WHERE user_id=?", (uid,))
+    c.execute("DELETE FROM history WHERE uid=?", (uid,))
+    c.execute("DELETE FROM records WHERE uid=?", (uid,))
+    c.execute("DELETE FROM users WHERE id=?", (uid,))
+    c.commit()
+    session.clear()
+    flash("Your account and all records were permanently deleted.")
+    return redirect("/")
 
 if __name__ == "__main__":
     setup_db()

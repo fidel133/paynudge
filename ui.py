@@ -108,7 +108,12 @@ DASH_UI = """<div class="top" style="align-items:center">
 <input name="c1_lbl" value="{{ u.c1_lbl }}" placeholder="Charge 1"><input name="c2_lbl" value="{{ u.c2_lbl }}" placeholder="Charge 2"></div>
 <div style="position:relative;display:flex;align-items:center"><input name="new_pw" type="password" placeholder="New Password (Leave blank to keep)" style="margin-top:8px"><button type="button" onclick="const i=this.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'🙈':'👁️';" style="position:absolute;right:10px;background:none;border:none;cursor:pointer;font-size:16px;padding:0;line-height:1" title="Show/Hide Password">👁️</button></div>
 <button class="btn-sm" style="width:100%;margin-top:8px;padding:9px">Save Changes</button></form>
-<form method="post" action="/reset-month"><button class="btn-sm" style="width:100%;margin-top:6px;padding:9px;background:#fef3c7;color:#92400e">Archive & Roll Over to Next Month</button></form></details>
+<form method="post" action="/reset-month"><button class="btn-sm" style="width:100%;margin-top:6px;padding:9px;background:#fef3c7;color:#92400e">Archive & Roll Over to Next Month</button></form>
+<form method="post" action="/delete-account" onsubmit="return confirm('Permanently delete your account and ALL tenant/meter records? This cannot be undone.')" style="margin-top:14px;padding-top:12px;border-top:1px solid #fecaca">
+  <div style="font-size:12px;font-weight:700;color:#b91c1c;margin-bottom:6px">Danger Zone: Permanent Account Deletion</div>
+  <input type="password" name="confirm_pw" placeholder="Enter password to permanently delete account" required style="width:100%;padding:8px;margin-bottom:8px;border-radius:8px;border:1px solid #fca5a5;font-size:13px">
+  <button type="submit" style="width:100%;padding:9px;background:#dc2626;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer">Permanently Delete My Account</button>
+</form></details>
 </div>
 <script>
 (function(){
@@ -307,7 +312,12 @@ DASH_UI = """<div class="top" style="align-items:center">
 <input name="c1_lbl" value="{{ u.c1_lbl }}" placeholder="Charge 1"><input name="c2_lbl" value="{{ u.c2_lbl }}" placeholder="Charge 2"></div>
 <div style="position:relative;display:flex;align-items:center"><input name="new_pw" type="password" placeholder="New Password (Leave blank to keep)" style="margin-top:8px"><button type="button" onclick="const i=this.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'🙈':'👁️';" style="position:absolute;right:10px;background:none;border:none;cursor:pointer;font-size:16px;padding:0;line-height:1" title="Show/Hide Password">👁️</button></div>
 <button class="btn-sm" style="width:100%;margin-top:8px;padding:9px">Save Changes</button></form>
-<form method="post" action="/reset-month"><button class="btn-sm" style="width:100%;margin-top:6px;padding:9px;background:#fef3c7;color:#92400e">Archive & Roll Over to Next Month</button></form></details>
+<form method="post" action="/reset-month"><button class="btn-sm" style="width:100%;margin-top:6px;padding:9px;background:#fef3c7;color:#92400e">Archive & Roll Over to Next Month</button></form>
+<form method="post" action="/delete-account" onsubmit="return confirm('Permanently delete your account and ALL tenant/meter records? This cannot be undone.')" style="margin-top:14px;padding-top:12px;border-top:1px solid #fecaca">
+  <div style="font-size:12px;font-weight:700;color:#b91c1c;margin-bottom:6px">Danger Zone: Permanent Account Deletion</div>
+  <input type="password" name="confirm_pw" placeholder="Enter password to permanently delete account" required style="width:100%;padding:8px;margin-bottom:8px;border-radius:8px;border:1px solid #fca5a5;font-size:13px">
+  <button type="submit" style="width:100%;padding:9px;background:#dc2626;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer">Permanently Delete My Account</button>
+</form></details>
 </div>
 <script>
 (function(){
