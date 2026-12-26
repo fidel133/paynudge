@@ -515,6 +515,64 @@ def wa_rcpt(rid):
     if phone.startswith("0") and len(phone) == 10: phone = "254" + phone[1:]
     elif len(phone) == 9 and phone[0] in ("7", "1"): phone = "254" + phone
     return redirect("whatsapp://send?" + urlencode({"phone": phone, "text": msg}))
+
+from meters_ui import METERS_HTML
+
+@app.route("/meters", methods=["GET", "POST"])
+def meters_view():
+    u = guard()
+    if not isinstance(u, dict): return u
+    uid = u["id"]
+    c = db()
+    u_row = c.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+    rate = float(u_row.get("water_rate") or 200) if u_row else 200.0
+    months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+
+    if request.method == "POST":
+        if request.form.get("action") == "rate":
+            nr = float(request.form.get("water_rate") or 200)
+            c.execute("UPDATE users SET water_rate=? WHERE id=?", (nr, uid))
+            c.commit()
+            flash(f"Rate updated to KES {nr:,.0f}/unit")
+            return redirect("/meters")
+
+        recs = c.execute("SELECT * FROM records WHERE user_id=? ORDER BY unit_id ASC, id ASC", (uid,)).fetchall()
+        for r in recs:
+            rid = r["id"]
+            rent_b = float(r.get("c1_real") or 0)
+            st_raw = request.form.get(f"start_{rid}", "").strip()
+            if not st_raw: continue
+            prev = float(st_raw)
+            last_w = 0.0
+            for mo in months:
+                val_s = request.form.get(f"m_{rid}_{mo}", "").strip()
+                if not val_s: continue
+                curr = float(val_s)
+                units = max(0.0, curr - prev)
+                w_bill = units * rate
+                tot = rent_b + w_bill
+                c.execute("DELETE FROM meter_logs WHERE record_id=? AND month_label=?", (rid, mo))
+                c.execute("INSERT INTO meter_logs (user_id,record_id,month_label,prev_reading,curr_reading,units_used,unit_rate,water_bill,base_rent,total_bill) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                          (uid, rid, mo, prev, curr, units, rate, w_bill, rent_b, tot))
+                prev = curr
+                last_w = w_bill
+            c.execute("UPDATE records SET c2_real=?, last_meter=? WHERE id=?", (last_w, prev, rid))
+        c.commit()
+        flash("All entered months calculated & saved!")
+        return redirect("/meters")
+
+    recs = c.execute("SELECT * FROM records WHERE user_id=? ORDER BY unit_id ASC, id ASC", (uid,)).fetchall()
+    logs = c.execute("SELECT * FROM meter_logs WHERE user_id=? ORDER BY id ASC", (uid,)).fetchall()
+    matrix, starts = {}, {}
+    for r in recs: starts[r["id"]] = int(r.get("last_meter") or 0)
+    for lg in logs:
+        rid, ml = lg["record_id"], lg["month_label"]
+        matrix.setdefault(rid, {})[ml] = {"reading": lg["curr_reading"], "total": lg["total_bill"]}
+        if ml == "Jan": starts[rid] = int(lg["prev_reading"])
+    body = render_template_string(METERS_HTML, recs=recs, rate=rate, months=months, matrix=matrix, starts=starts)
+    return render_template_string(PAGE, body=body, title="Water Meters")
+
+
 if __name__ == "__main__":
     setup_db()
     app.run(host="0.0.0.0", port=5000, debug=True)

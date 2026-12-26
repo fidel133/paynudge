@@ -62,7 +62,19 @@ def setup_db():
         """)
         try: c.execute("ALTER TABLE records ADD COLUMN freq TEXT DEFAULT 'monthly'")
         except Exception: pass
-        c.commit(); c.close()
+    
+    for q in ["ALTER TABLE users ADD COLUMN water_rate REAL DEFAULT 200", "ALTER TABLE records ADD COLUMN last_meter REAL DEFAULT 0"]:
+        try:
+            c.execute(q)
+            if DATABASE_URL: c.commit()
+        except Exception:
+            if DATABASE_URL:
+                try: c.conn.rollback()
+                except Exception: pass
+    pk = "SERIAL PRIMARY KEY" if DATABASE_URL else "INTEGER PRIMARY KEY AUTOINCREMENT"
+    c.execute(f"CREATE TABLE IF NOT EXISTS meter_logs (id {pk}, user_id INTEGER, record_id INTEGER, month_label TEXT, prev_reading REAL, curr_reading REAL, units_used REAL, unit_rate REAL, water_bill REAL, base_rent REAL, total_bill REAL)")
+
+    c.commit(); c.close()
 
 def ensure_history(): setup_db()
 
