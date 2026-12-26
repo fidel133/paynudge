@@ -153,7 +153,7 @@ document.getElementById("q-btn")?.addEventListener("click", ()=>{ setTimeout(nex
 <div class="cards-grid">{% for r in recs %}<div class="rec"><div><div><span class="unit-tag" style="white-space:nowrap">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b></div>
 <div style="font-size:12px;color:#475569;margin:4px 0">{{ u.c1_lbl }}: <b>{{ "{:,.0f}".format(r.c1) }}</b> + {{ u.c2_lbl }}: <b>{{ "{:,.0f}".format(r.c2) }}</b> • Paid: <span style="color:#16a34a">{{ "{:,.0f}".format(r.paid) }}</span></div>
 <div style="font-size:13px">{% if r.overpaid > 0 %}<span style="color:#15803d">Overpaid by: <b>KES {{ "{:,.0f}".format(r.overpaid) }}</b></span>{% else %}Balance: <b>KES {{ "{:,.0f}".format(r.bal) }}</b>{% endif %} <small>({{ r.freq|upper }} • Next Due: {{ r.next_due }})</small></div>
-{% if r.mpesa_ref %}<div style="font-size:11px;color:#0284c7">Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
+{% if r.mtr %}<div style="font-size:12px;color:#0f766e;margin-top:4px">Water Meter ({{ r.mtr }})</div>{% endif %}{% if r.mpesa_ref %}<div style="font-size:11px;color:#0284c7">Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
 {% if r.months %}<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">{% for m in r.months %}<span style="background:{{ m.bg }};color:{{ m.fg }};padding:2px 6px;border-radius:5px;font-size:10px;font-weight:800">{{ m.lbl }}: {{ m.st }}</span>{% endfor %}</div>{% endif %}
 <span class="pill" style="background:{{ r.pill_bg }};color:{{ r.pill_fg }}">{{ r.badge }}</span>
 {% if r.reminded_at %}<div style="font-size:10px;color:#16a34a;margin-top:3px">✓ Reminded {{ r.reminded_at }}</div>{% endif %}</div>
@@ -166,7 +166,7 @@ document.getElementById("q-btn")?.addEventListener("click", ()=>{ setTimeout(nex
 EXP_UI = """<div class="top no-print" style="gap:6px">
   <button id="img-btn" onclick="saveImg()" class="btn-dark" style="margin:0;padding:8px;background:#16a34a">Save Receipt Image</button>
   <button onclick="window.print()" class="btn-dark" style="margin:0;padding:8px">Print / PDF</button>
-  <a href="/export/{{ target }}?fmt=csv{% if grp_name %}&grp={{ grp_name|urlencode }}{% endif %}" class="btn-sm" style="padding:9px 12px">Excel / CSV</a>
+  {% if recs|length == 1 and target not in ["all", "group"] %}<a href="/rcpt/{{ recs[0].id }}" class="btn-sm" style="background:#16a34a;color:#fff;padding:9px 12px">WhatsApp Receipt</a>{% endif %}<a href="/export/{{ target }}?fmt=csv{% if grp_name %}&grp={{ grp_name|urlencode }}{% endif %}" class="btn-sm" style="padding:9px 12px">Excel / CSV</a>
   <a href="/" class="btn-sm" style="padding:9px 12px">Back</a>
 </div>
 <div class="panel" style="background:#fff">
@@ -176,7 +176,7 @@ EXP_UI = """<div class="top no-print" style="gap:6px">
     <div class="top"><div><span class="unit-tag" style="white-space:nowrap">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b><br><small>Phone: {{ r.phone }} • Due: {{ r.due }}</small></div><b style="color:{{ r.pill_fg }}">{{ r.st }}</b></div>
     <div class="grid2" style="font-size:13px;margin-top:6px"><div>{{ u.c1_lbl }}: KES {{ "{:,.0f}".format(r.c1) }}</div><div>{{ u.c2_lbl }}: KES {{ "{:,.0f}".format(r.c2) }}</div>
     <div>Paid: <span style="color:#16a34a">KES {{ "{:,.0f}".format(r.paid) }}</span></div><div>Balance: <b style="color:#dc2626">KES {{ "{:,.0f}".format(r.bal) }}</b></div></div>
-    {% if r.mpesa_ref %}<div style="font-size:12px;color:#0284c7;margin-top:4px">Payment Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
+    {% if r.mtr %}<div style="font-size:12px;color:#0f766e;margin-top:4px">Water Meter ({{ r.mtr }})</div>{% endif %}{% if r.mpesa_ref %}<div style="font-size:12px;color:#0284c7;margin-top:4px">Payment Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
   </div>{% endfor %}
   <div class="top" style="margin-top:8px"><span>Collected: <b style="color:#16a34a">KES {{ "{:,.0f}".format(coll) }}</b></span><span>Balance Due: <b style="color:#dc2626">KES {{ "{:,.0f}".format(due_tot) }}</b></span></div>
 </div>
@@ -356,7 +356,7 @@ document.getElementById("q-btn")?.addEventListener("click", ()=>{ setTimeout(nex
 <div class="cards-grid">{% for r in recs %}<div class="rec"><div><div><span class="unit-tag" style="white-space:nowrap">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b></div>
 <div style="font-size:12px;color:#475569;margin:4px 0">{{ u.c1_lbl }}: <b>{{ "{:,.0f}".format(r.c1) }}</b> + {{ u.c2_lbl }}: <b>{{ "{:,.0f}".format(r.c2) }}</b> • Paid: <span style="color:#16a34a">{{ "{:,.0f}".format(r.paid) }}</span></div>
 <div style="font-size:13px">{% if r.overpaid > 0 %}<span style="color:#15803d">Overpaid by: <b>KES {{ "{:,.0f}".format(r.overpaid) }}</b></span>{% else %}Balance: <b>KES {{ "{:,.0f}".format(r.bal) }}</b>{% endif %} <small>({{ r.freq|upper }} • Next Due: {{ r.next_due }})</small></div>
-{% if r.mpesa_ref %}<div style="font-size:11px;color:#0284c7">Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
+{% if r.mtr %}<div style="font-size:12px;color:#0f766e;margin-top:4px">Water Meter ({{ r.mtr }})</div>{% endif %}{% if r.mpesa_ref %}<div style="font-size:11px;color:#0284c7">Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
 {% if r.months %}<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">{% for m in r.months %}<span style="background:{{ m.bg }};color:{{ m.fg }};padding:2px 6px;border-radius:5px;font-size:10px;font-weight:800">{{ m.lbl }}: {{ m.st }}</span>{% endfor %}</div>{% endif %}
 <span class="pill" style="background:{{ r.pill_bg }};color:{{ r.pill_fg }}">{{ r.badge }}</span>
 {% if r.reminded_at %}<div style="font-size:10px;color:#16a34a;margin-top:3px">✓ Reminded {{ r.reminded_at }}</div>{% endif %}</div>
@@ -369,7 +369,7 @@ document.getElementById("q-btn")?.addEventListener("click", ()=>{ setTimeout(nex
 EXP_UI = """<div class="top no-print" style="gap:6px">
   <button id="img-btn" onclick="saveImg()" class="btn-dark" style="margin:0;padding:8px;background:#16a34a">Save Receipt Image</button>
   <button onclick="window.print()" class="btn-dark" style="margin:0;padding:8px">Print / PDF</button>
-  <a href="/export/{{ target }}?fmt=csv{% if grp_name %}&grp={{ grp_name|urlencode }}{% endif %}" class="btn-sm" style="padding:9px 12px">Excel / CSV</a>
+  {% if recs|length == 1 and target not in ["all", "group"] %}<a href="/rcpt/{{ recs[0].id }}" class="btn-sm" style="background:#16a34a;color:#fff;padding:9px 12px">WhatsApp Receipt</a>{% endif %}<a href="/export/{{ target }}?fmt=csv{% if grp_name %}&grp={{ grp_name|urlencode }}{% endif %}" class="btn-sm" style="padding:9px 12px">Excel / CSV</a>
   <a href="/" class="btn-sm" style="padding:9px 12px">Back</a>
 </div>
 <div class="panel" style="background:#fff">
@@ -379,7 +379,7 @@ EXP_UI = """<div class="top no-print" style="gap:6px">
     <div class="top"><div><span class="unit-tag" style="white-space:nowrap">{{ r.unit_id or '-' }}</span> <b>{{ r.name }}</b><br><small>Phone: {{ r.phone }} • Due: {{ r.due }}</small></div><b style="color:{{ r.pill_fg }}">{{ r.st }}</b></div>
     <div class="grid2" style="font-size:13px;margin-top:6px"><div>{{ u.c1_lbl }}: KES {{ "{:,.0f}".format(r.c1) }}</div><div>{{ u.c2_lbl }}: KES {{ "{:,.0f}".format(r.c2) }}</div>
     <div>Paid: <span style="color:#16a34a">KES {{ "{:,.0f}".format(r.paid) }}</span></div><div>Balance: <b style="color:#dc2626">KES {{ "{:,.0f}".format(r.bal) }}</b></div></div>
-    {% if r.mpesa_ref %}<div style="font-size:12px;color:#0284c7;margin-top:4px">Payment Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
+    {% if r.mtr %}<div style="font-size:12px;color:#0f766e;margin-top:4px">Water Meter ({{ r.mtr }})</div>{% endif %}{% if r.mpesa_ref %}<div style="font-size:12px;color:#0284c7;margin-top:4px">Payment Ref: {{ r.mpesa_ref }} ({{ r.paid_date }})</div>{% endif %}
   </div>{% endfor %}
   <div class="top" style="margin-top:8px"><span>Collected: <b style="color:#16a34a">KES {{ "{:,.0f}".format(coll) }}</b></span><span>Balance Due: <b style="color:#dc2626">KES {{ "{:,.0f}".format(due_tot) }}</b></span></div>
 </div>

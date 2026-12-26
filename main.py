@@ -310,8 +310,9 @@ def export(target):
         raw_recs = [r for r in all_recs if (dict(r).get("unit_id") or "").startswith(grp_name)]
     else:
         raw_recs = c.execute("SELECT * FROM records WHERE id=? AND uid=?", (target, session["uid"])).fetchall()
+    lgs = {lg["record_id"]: lg for lg in c.execute("SELECT * FROM meter_logs WHERE user_id=? ORDER BY id ASC", (session["uid"],)).fetchall()}
     recs = sorted(
-        [{**enrich(dict(r), u), "months": month_ledger(dict(r), u)} for r in raw_recs],
+        [{**enrich(dict(r), u), "months": month_ledger(dict(r), u), "mtr": (f"{lgs[r['id']]['month_label']}: {int(float(lgs[r['id']]['prev_reading'] or 0))} -> {int(float(lgs[r['id']]['curr_reading'] or 0))} ({int(float(lgs[r['id']]['units_used'] or 0))}u @ KES {int(float(lgs[r['id']]['unit_rate'] or 0))})" if r["id"] in lgs else "")} for r in raw_recs],
         key=lambda x: [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', (x.get("unit_id") or "").strip().lower())]
     )
     if request.args.get("fmt") == "csv":
