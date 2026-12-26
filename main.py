@@ -561,7 +561,7 @@ import random, smtplib, csv, io
 from email.message import EmailMessage
 
 def send_otp_email(to_email, code):
-    sender, pwd = os.environ.get("SMTP_EMAIL", "").strip(), os.environ.get("SMTP_PASS", "").strip()
+    sender, pwd = os.environ.get("SMTP_EMAIL", "").strip(), os.environ.get("SMTP_PASS", "").replace(" ", "").strip()
     if not sender or not pwd: return False
     try:
         msg = EmailMessage()
