@@ -63,7 +63,7 @@ def setup_db():
         try: c.execute("ALTER TABLE records ADD COLUMN freq TEXT DEFAULT 'monthly'")
         except Exception: pass
     
-    for q in ["ALTER TABLE users ADD COLUMN water_rate REAL DEFAULT 200", "ALTER TABLE records ADD COLUMN last_meter REAL DEFAULT 0"]:
+    for q in ["ALTER TABLE users ADD COLUMN water_rate REAL DEFAULT 200", "ALTER TABLE users ADD COLUMN email_verified INTEGER DEFAULT 1", "ALTER TABLE records ADD COLUMN last_meter REAL DEFAULT 0"]:
         try:
             c.execute(q)
             if DATABASE_URL: c.commit()

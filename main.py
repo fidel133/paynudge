@@ -107,7 +107,9 @@ def login():
     if request.method == "POST":
         ident = request.form.get("email", "").strip().lower()
         u = db().execute("SELECT * FROM users WHERE LOWER(TRIM(email))=? OR LOWER(TRIM(owner_name))=?", (ident, ident)).fetchone()
-        if u and check_password_hash(u["pw_hash"], request.form["pw"]):
+        if u and not u.get("email_verified", 1):
+            flash("Please verify your email code first.")
+        elif u and check_password_hash(u["pw_hash"], request.form["pw"]):
             session.permanent, session["uid"] = True, u["id"]
             return redirect(url_for("home"))
         flash("Wrong email or password.")
@@ -549,28 +551,115 @@ def wa_rcpt(rid):
     return redirect("whatsapp://send?" + urlencode({"phone": phone, "text": msg}))
 
 
-@app.route("/db-check")
-def db_check():
-    is_pg = bool(os.environ.get("DATABASE_URL"))
-    rows = db().execute("SELECT id, owner_name, email FROM users ORDER BY id DESC LIMIT 10").fetchall()
-    return {"database": "Supabase PostgreSQL" if is_pg else "LOCAL SQLITE (WIPES ON DEPLOY!)", "users": rows}
 
 
 
-with app.app_context():
+
+
+
+import random, smtplib, csv, io
+from email.message import EmailMessage
+
+def send_otp_email(to_email, code):
+    sender, pwd = os.environ.get("SMTP_EMAIL", "").strip(), os.environ.get("SMTP_PASS", "").strip()
+    if not sender or not pwd: return False
     try:
-        setup_db()
-        _c = db()
-        _h = generate_password_hash("blake2017")
-        _u = _c.execute("SELECT id FROM users WHERE LOWER(TRIM(email))=?", ("lenzy@gmail.com",)).fetchone()
-        if _u:
-            _c.execute("UPDATE users SET pw_hash=? WHERE id=?", (_h, _u["id"]))
-        else:
-            _c.execute("INSERT INTO users (owner_name, biz_name, niche, pay_info, email, pw_hash) VALUES (?,?,?,?,?,?)",
-                       ("Lenzy", "Lenzy Apartments", "apartments", "", "lenzy@gmail.com", _h))
-        _c.commit()
-    except Exception as _e:
-        print("DB init note:", _e)
+        msg = EmailMessage()
+        msg["Subject"] = f"PayNudge Verification Code: {code}"
+        msg["From"] = f"PayNudge Kenya <{sender}>"
+        msg["To"] = to_email
+        msg.set_content(f"Your PayNudge 6-digit verification code is: {code}")
+        with smtplib.SMTP_SSL("https://gmail.com", 465, timeout=15) as smtp:
+            smtp.login(sender, pwd)
+            smtp.send_message(msg)
+        return True
+    except Exception as e:
+        print("SMTP error:", e)
+        return False
+
+@app.route("/verify-email", methods=["GET", "POST"])
+def verify_email():
+    em = session.get("verify_email")
+    if not em: return redirect(url_for("login"))
+    if request.method == "POST":
+        if request.form.get("code", "").strip() == session.get("verify_code"):
+            c = db()
+            c.execute("UPDATE users SET email_verified=1 WHERE email=?", (em,))
+            c.commit()
+            uid = c.execute("SELECT id FROM users WHERE email=?", (em,)).fetchone()["id"]
+            session.pop("verify_email", None); session.pop("verify_code", None)
+            session.permanent, session["uid"] = True, uid
+            flash("Email verified!")
+            return redirect(url_for("home"))
+        flash("Wrong 6-digit code.")
+    body = f"""<div class="panel"><h2>Verify Email</h2><p>Enter the 6-digit code sent to <b>{em}</b></p>
+    <form method="POST"><input type="text" name="code" maxlength="6" placeholder="123456" required style="text-align:center;font-size:20px;letter-spacing:4px">
+    <button class="btn-dark" style="color:#fff">Verify</button></form></div>"""
+    return render_template_string(PAGE, content=body, title="Verify Email")
+
+@app.route("/reset-pw", methods=["GET", "POST"])
+def reset_pw():
+    step = session.get("reset_step", 1)
+    if request.method == "POST":
+        if request.form.get("action") == "send_code":
+            em = request.form.get("email", "").strip().lower()
+            if not db().execute("SELECT id FROM users WHERE LOWER(TRIM(email))=?", (em,)).fetchone():
+                flash("No account found with that email.")
+            else:
+                code = str(random.randint(100000, 999999))
+                session["reset_email"], session["reset_code"], session["reset_step"] = em, code, 2
+                if send_otp_email(em, code):
+                    flash(f"Reset code sent to {em}.")
+                    return redirect("/reset-pw")
+                flash("Email failed. Check SMTP_EMAIL / SMTP_PASS on Render.")
+        elif request.form.get("action") == "confirm_reset":
+            if request.form.get("code", "").strip() != session.get("reset_code"):
+                flash("Wrong 6-digit code.")
+            elif len(request.form.get("new_pw", "").strip()) < 4:
+                flash("Password too short.")
+            else:
+                c = db()
+                c.execute("UPDATE users SET pw_hash=?, email_verified=1 WHERE LOWER(TRIM(email))=?",
+                          (generate_password_hash(request.form["new_pw"].strip()), session.get("reset_email")))
+                c.commit()
+                for k in ("reset_email", "reset_code", "reset_step"): session.pop(k, None)
+                flash("Password updated! Sign in now.")
+                return redirect(url_for("login"))
+    if step == 2:
+        body = """<div class="panel"><h2>Enter Reset Code</h2><form method="POST"><input type="hidden" name="action" value="confirm_reset">
+        <p><input type="text" name="code" maxlength="6" placeholder="6-Digit Code" required></p>
+        <p><input type="password" name="new_pw" placeholder="New Password" required></p>
+        <button class="btn-dark" style="color:#fff">Update Password</button></form></div>"""
+    else:
+        body = """<div class="panel"><h2>Reset Password</h2><form method="POST"><input type="hidden" name="action" value="send_code">
+        <p><input type="email" name="email" placeholder="Registered Email" required></p>
+        <button class="btn-dark" style="color:#fff">Send 6-Digit Code</button></form>
+        <p><a href="/login">← Back to Sign In</a></p></div>"""
+    return render_template_string(PAGE, content=body, title="Reset Password")
+
+@app.route("/meters-csv")
+def meters_csv():
+    u = guard()
+    if not isinstance(u, dict): return u
+    c = db()
+    mos = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+    recs = c.execute("SELECT * FROM records WHERE uid=? ORDER BY unit_id ASC, id ASC", (u["id"],)).fetchall()
+    logs = c.execute("SELECT * FROM meter_logs WHERE user_id=? ORDER BY id ASC", (u["id"],)).fetchall()
+    matrix, starts = {}, {r["id"]: int(r.get("last_meter") or 0) for r in recs}
+    for lg in logs:
+        rid, ml = lg["record_id"], lg["month_label"]
+        matrix.setdefault(rid, {})[ml] = f"{int(lg['curr_reading'])} ({int(lg['units_used'])}u = KES {int(lg['total_bill'])})"
+        if ml == "Jan": starts[rid] = int(lg["prev_reading"])
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(["House", "Tenant", "Base Rent (KES)", "Prev Reading"] + mos)
+    for r in recs:
+        rid = r["id"]
+        w.writerow([r["unit_id"], r["name"], int(r.get("c1") or 0), starts.get(rid, 0)] + [matrix.get(rid, {}).get(m, "") for m in mos])
+    resp = make_response(out.getvalue())
+    resp.headers["Content-Disposition"] = "attachment; filename=PayNudge_12Month_Water_Sheet.csv"
+    resp.headers["Content-Type"] = "text/csv"
+    return resp
 
 
 if __name__ == "__main__":
