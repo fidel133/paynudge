@@ -569,7 +569,7 @@ def send_otp_email(to_email, code):
         msg["From"] = f"PayNudge Kenya <{sender}>"
         msg["To"] = to_email
         msg.set_content(f"Your PayNudge 6-digit verification code is: {code}")
-        with smtplib.SMTP_SSL("https://gmail.com", 465, timeout=15) as smtp:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as smtp:
             smtp.login(sender, pwd)
             smtp.send_message(msg)
         return True
