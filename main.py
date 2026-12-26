@@ -142,8 +142,6 @@ def reset_month():
     period = date.today().strftime("%b %Y")
     for r in rows:
         info = enrich(r, u)
-    lg = c.execute("SELECT * FROM meter_logs WHERE record_id=? ORDER BY id DESC LIMIT 1", (rid,)).fetchone()
-    mtr_line = f"\n- Water ({lg['month_label']}): {int(float(lg['prev_reading'] or 0))} -> {int(float(lg['curr_reading'] or 0))} ({int(float(lg['units_used'] or 0))}u @ KES {int(float(lg['unit_rate'] or 0))})" if lg else ""
         c.execute("INSERT INTO history (uid,period,unit_id,name,c1,c2,paid,bal,due,mpesa_ref,st) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                   (u["id"], period, r["unit_id"], r["name"], r["c1"], r["c2"], r["paid"], info["bal"], r["due"], r["mpesa_ref"], info["st"]))
         c.execute("UPDATE records SET paid=0,mpesa_ref='',paid_date='',reminded_at='',due=? WHERE id=?", (next_month_iso(r["due"]), r["id"]))
@@ -541,6 +539,8 @@ def wa_rcpt(rid):
     r = c.execute("SELECT * FROM records WHERE id=? AND uid=?", (rid, u["id"])).fetchone()
     if not r: return redirect(url_for("home"))
     info = enrich(r, u)
+    lg = c.execute("SELECT * FROM meter_logs WHERE record_id=? ORDER BY id DESC LIMIT 1", (rid,)).fetchone()
+    mtr_line = f"\n- Water ({lg['month_label']}): {int(float(lg['prev_reading'] or 0))} -> {int(float(lg['curr_reading'] or 0))} ({int(float(lg['units_used'] or 0))}u @ KES {int(float(lg['unit_rate'] or 0))})" if lg else ""
     ref_line = f"\n• M-Pesa Ref: {r['mpesa_ref']}" if r["mpesa_ref"] else ""
     overpaid = max(0.0, float(r['paid']) - float(info['tot']))
     if overpaid > 0:
