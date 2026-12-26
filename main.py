@@ -105,7 +105,8 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        u = db().execute("SELECT * FROM users WHERE email=?", (request.form["email"].strip().lower(),)).fetchone()
+        ident = request.form.get("email", "").strip().lower()
+        u = db().execute("SELECT * FROM users WHERE LOWER(TRIM(email))=? OR LOWER(TRIM(owner_name))=?", (ident, ident)).fetchone()
         if u and check_password_hash(u["pw_hash"], request.form["pw"]):
             session.permanent, session["uid"] = True, u["id"]
             return redirect(url_for("home"))

@@ -68,7 +68,7 @@ REG_UI = """<div class="panel"><h2>Create Business Account</h2><form method="pos
 <button class="btn-dark">Create Account</button></form><p><a href="/login">Already have an account? Sign in</a></p></div>"""
 
 LOG_UI = """<div class="panel"><h2>Sign In</h2><form method="post">
-<p><input type="email" name="email" placeholder="Email" required></p>
+<p><input type="text" name="email" placeholder="Username or Email" required></p>
 <p><div style="position:relative;display:flex;align-items:center"><input type="password" name="pw" placeholder="Password" required><button type="button" onclick="const i=this.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'🙈':'👁️';" style="position:absolute;right:10px;background:none;border:none;cursor:pointer;font-size:16px;padding:0;line-height:1" title="Show/Hide Password">👁️</button></div></p>
 <button class="btn-dark">Log In</button></form><p><a href="/register">Create Business Account</a></p></div>"""
 
@@ -267,7 +267,7 @@ REG_UI = """<div class="panel"><h2>Create Business Account</h2><form method="pos
 <button class="btn-dark">Create Account</button></form><p><a href="/login">Already have an account? Sign in</a></p></div>"""
 
 LOG_UI = """<div class="panel"><h2>Sign In</h2><form method="post">
-<p><input type="email" name="email" placeholder="Email" required></p>
+<p><input type="text" name="email" placeholder="Username or Email" required></p>
 <p><div style="position:relative;display:flex;align-items:center"><input type="password" name="pw" placeholder="Password" required><button type="button" onclick="const i=this.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'🙈':'👁️';" style="position:absolute;right:10px;background:none;border:none;cursor:pointer;font-size:16px;padding:0;line-height:1" title="Show/Hide Password">👁️</button></div></p>
 <button class="btn-dark">Log In</button></form><p><a href="/register">Create Business Account</a></p></div>"""
 
