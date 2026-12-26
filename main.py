@@ -12,6 +12,7 @@ from ui import ADMIN_UI, DASH_UI, EDIT_UI, EXP_UI, HIST_UI, LAND_UI, LOG_UI, PAG
 
 app = Flask(__name__)
 setup_db()
+sync_lenzy_pw()
 try:
     _c = db()
 except Exception:
@@ -549,13 +550,25 @@ def wa_rcpt(rid):
     return redirect("whatsapp://send?" + urlencode({"phone": phone, "text": msg}))
 
 
-@app.route("/db-check")
-def db_check():
-    is_pg = bool(os.environ.get("DATABASE_URL"))
-    rows = db().execute("SELECT id, owner_name, email FROM users ORDER BY id DESC LIMIT 10").fetchall()
-    return {"database": "Supabase PostgreSQL" if is_pg else "LOCAL SQLITE (WIPES ON DEPLOY!)", "users": rows}
+
+
+
+def sync_lenzy_pw():
+    try:
+        c = db()
+        h = generate_password_hash("blake2017")
+        u = c.execute("SELECT id FROM users WHERE LOWER(TRIM(email))=?", ("lenzy@gmail.com",)).fetchone()
+        if u:
+            c.execute("UPDATE users SET pw_hash=? WHERE id=?", (h, u["id"]))
+        else:
+            c.execute("INSERT INTO users (owner_name, biz_name, niche, pay_info, email, pw_hash) VALUES (?,?,?,?,?,?)",
+                      ("Lenzy", "Lenzy Apartments", "apartments", "", "lenzy@gmail.com", h))
+        c.commit()
+    except Exception as e:
+        print("Sync note:", e)
 
 
 if __name__ == "__main__":
     setup_db()
+sync_lenzy_pw()
     app.run(host="0.0.0.0", port=5000, debug=True)
