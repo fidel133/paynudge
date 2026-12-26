@@ -172,6 +172,29 @@ def home():
         c.commit()
     cur_cnt = c.execute("SELECT COUNT(*) as cnt FROM records WHERE uid=?", (u["id"],)).fetchone()["cnt"]
     if request.method == "POST":
+        if request.form.get("action") == "bulk_meters":
+            nr = float(request.form.get("water_rate") or 200)
+            c.execute("UPDATE users SET water_rate=? WHERE id=?", (nr, u["id"]))
+            mos = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+            for r in c.execute("SELECT * FROM records WHERE uid=?", (u["id"],)).fetchall():
+                rid, rb = r["id"], float(r.get("c1") or 0)
+                st_s = request.form.get(f"st_{rid}", "").strip()
+                if not st_s: continue
+                prev, last_w = float(st_s), float(r.get("c2") or 0)
+                for mo in mos:
+                    vs = request.form.get(f"m_{rid}_{mo}", "").strip()
+                    if not vs: continue
+                    curr = float(vs)
+                    units = max(0.0, curr - prev)
+                    wb = units * nr
+                    c.execute("DELETE FROM meter_logs WHERE record_id=? AND month_label=?", (rid, mo))
+                    c.execute("INSERT INTO meter_logs (user_id,record_id,month_label,prev_reading,curr_reading,units_used,unit_rate,water_bill,base_rent,total_bill) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                              (u["id"], rid, mo, prev, curr, units, nr, wb, rb, rb + wb))
+                    prev, last_w = curr, wb
+                c.execute("UPDATE records SET c2=?, last_meter=? WHERE id=?", (last_w, prev, rid))
+            c.commit()
+            flash("All 12-month meter readings calculated & saved!")
+            return redirect(url_for("home"))
         if expired:
             flash("Your cycle ended. Pick a plan above (from KES 400) to unlock!")
             return redirect(url_for("home"))
@@ -213,7 +236,15 @@ def home():
         recs = [r for r in recs if (r.get("unit_id") or "").startswith(grp)]
     banner = render_template_string(PRO_BOX, u=u, days_left=max(days_left,0), expired=expired, p_info=p_info, cur_cnt=cur_cnt, plan_key=plan_key, groups=groups, grp=grp, grp_stats=grp_stats)
     next_over = next((r for r in recs if r["st"] == "OVERDUE" and not r["reminded_at"]), next((r for r in recs if r["st"] == "OVERDUE"), None))
-    body = banner + render_template_string(DASH_UI, u=u, recs=recs, q=q, tab=tab, unpaid_tot=unpaid_tot, over_cnt=over_cnt, coll_tot=coll_tot, next_over=next_over)
+    mos = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+    m_rate = float(u.get("water_rate") or 200)
+    m_matrix = {}
+    m_starts = {r["id"]: int(r.get("last_meter") or 0) for r in all_recs_full}
+    for lg in c.execute("SELECT * FROM meter_logs WHERE user_id=? ORDER BY id ASC", (u["id"],)).fetchall():
+        rid, ml = lg["record_id"], lg["month_label"]
+        m_matrix.setdefault(rid, {})[ml] = {"r": lg["curr_reading"], "t": lg["total_bill"]}
+        if ml == "Jan": m_starts[rid] = int(lg["prev_reading"])
+    body = banner + render_template_string(DASH_UI, mos=mos, m_rate=m_rate, m_matrix=m_matrix, m_starts=m_starts, m_recs=all_recs_full, u=u, recs=recs, q=q, tab=tab, unpaid_tot=unpaid_tot, over_cnt=over_cnt, coll_tot=coll_tot, next_over=next_over)
     return render_template_string(PAGE, content=body)
 
 @app.route("/edit/<int:rid>", methods=["GET", "POST"])
@@ -516,78 +547,6 @@ def wa_rcpt(rid):
     elif len(phone) == 9 and phone[0] in ("7", "1"): phone = "254" + phone
     return redirect("whatsapp://send?" + urlencode({"phone": phone, "text": msg}))
 
-from meters_ui import METERS_HTML
-
-@app.route("/meters", methods=["GET", "POST"])
-def meters_view():
-    u = guard()
-    if not isinstance(u, dict): return u
-    uid = u["id"]
-    c = db()
-    u_row = c.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
-    rate = float(u_row.get("water_rate") or 200) if u_row else 200.0
-    months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-
-    if request.method == "POST":
-        if request.form.get("action") == "rate":
-            nr = float(request.form.get("water_rate") or 200)
-            c.execute("UPDATE users SET water_rate=? WHERE id=?", (nr, uid))
-            c.commit()
-            flash(f"Rate updated to KES {nr:,.0f}/unit")
-            return redirect("/meters")
-
-        recs = c.execute("SELECT * FROM records WHERE user_id=? ORDER BY unit_id ASC, id ASC", (uid,)).fetchall()
-        for r in recs:
-            rid = r["id"]
-            rent_b = float(r.get("c1_real") or 0)
-            st_raw = request.form.get(f"start_{rid}", "").strip()
-            if not st_raw: continue
-            prev = float(st_raw)
-            last_w = 0.0
-            for mo in months:
-                val_s = request.form.get(f"m_{rid}_{mo}", "").strip()
-                if not val_s: continue
-                curr = float(val_s)
-                units = max(0.0, curr - prev)
-                w_bill = units * rate
-                tot = rent_b + w_bill
-                c.execute("DELETE FROM meter_logs WHERE record_id=? AND month_label=?", (rid, mo))
-                c.execute("INSERT INTO meter_logs (user_id,record_id,month_label,prev_reading,curr_reading,units_used,unit_rate,water_bill,base_rent,total_bill) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                          (uid, rid, mo, prev, curr, units, rate, w_bill, rent_b, tot))
-                prev = curr
-                last_w = w_bill
-            c.execute("UPDATE records SET c2_real=?, last_meter=? WHERE id=?", (last_w, prev, rid))
-        c.commit()
-        flash("All entered months calculated & saved!")
-        return redirect("/meters")
-
-    recs = c.execute("SELECT * FROM records WHERE user_id=? ORDER BY unit_id ASC, id ASC", (uid,)).fetchall()
-    logs = c.execute("SELECT * FROM meter_logs WHERE user_id=? ORDER BY id ASC", (uid,)).fetchall()
-    matrix, starts = {}, {}
-    for r in recs: starts[r["id"]] = int(r.get("last_meter") or 0)
-    for lg in logs:
-        rid, ml = lg["record_id"], lg["month_label"]
-        matrix.setdefault(rid, {})[ml] = {"reading": lg["curr_reading"], "total": lg["total_bill"]}
-        if ml == "Jan": starts[rid] = int(lg["prev_reading"])
-    body = render_template_string(METERS_HTML, recs=recs, rate=rate, months=months, matrix=matrix, starts=starts)
-    return render_template_string(PAGE, body=body, title="Water Meters")
-
-
 if __name__ == "__main__":
     setup_db()
     app.run(host="0.0.0.0", port=5000, debug=True)
-
-@app.route("/bill/<int:rid>", methods=["POST"])
-@guard
-def add_bill(rid):
-    c = db()
-    u = c.execute("SELECT * FROM users WHERE id=?", (session["uid"],)).fetchone()
-    r = c.execute("SELECT * FROM records WHERE id=? AND uid=?", (rid, u["id"])).fetchone()
-    if r:
-        extra = request.form.get("extra", "").strip()
-        add_amt = float(extra) if extra else (float(r["c1"]) + float(r["c2"]))
-        new_due = r["due"] if extra else next_month_iso(r["due"])
-        c.execute("UPDATE records SET c1=c1+?, due=?, reminded_at='' WHERE id=?", (add_amt, new_due, rid))
-        c.commit()
-        flash(f"Added KES {add_amt:,.0f} bill to {r['name']}!")
-    return redirect(url_for("home"))
