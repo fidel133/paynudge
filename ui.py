@@ -64,12 +64,12 @@ REG_UI = """<div class="panel"><h2>Create Business Account</h2><form method="pos
 <p><select name="niche" required><option value="" disabled selected>-- Select Business Niche --</option>{opts}</select></p>
 <p><input name="pay_info" placeholder="Where Payment Is Made (e.g. Paybill: 60400800)"></p>
 <p><input type="email" name="email" placeholder="Email Address" required></p>
-<p><input type="password" name="pw" minlength="6" placeholder="Password" required></p>
+<p><div style="position:relative;display:flex;align-items:center"><input type="password" name="pw" minlength="6" placeholder="Password" required><button type="button" onclick="const i=this.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'🙈':'👁️';" style="position:absolute;right:10px;background:none;border:none;cursor:pointer;font-size:16px;padding:0;line-height:1" title="Show/Hide Password">👁️</button></div></p>
 <button class="btn-dark">Create Account</button></form><p><a href="/login">Already have an account? Sign in</a></p></div>"""
 
 LOG_UI = """<div class="panel"><h2>Sign In</h2><form method="post">
 <p><input type="email" name="email" placeholder="Email" required></p>
-<p><input type="password" name="pw" placeholder="Password" required></p>
+<p><div style="position:relative;display:flex;align-items:center"><input type="password" name="pw" placeholder="Password" required><button type="button" onclick="const i=this.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'🙈':'👁️';" style="position:absolute;right:10px;background:none;border:none;cursor:pointer;font-size:16px;padding:0;line-height:1" title="Show/Hide Password">👁️</button></div></p>
 <button class="btn-dark">Log In</button></form><p><a href="/register">Create Business Account</a></p></div>"""
 
 DASH_UI = """<div class="top" style="align-items:center">
@@ -90,7 +90,7 @@ DASH_UI = """<div class="top" style="align-items:center">
   </div>
   <div id="menu-pro-slot"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px">
-    {% if u.id == 1 or u.is_admin or "emolga" in ((u.email or "")|lower) %}<a class="btn-sm" style="text-align:center;padding:8px;background:#fef3c7;color:#92400e" href="/admin">🛡️ Admin</a>{% endif %}<a class="btn-sm" style="text-align:center;padding:8px" href="/meters" style="background:#e0f2fe;color:#0369a1">💧 Meters</a><a class="btn-sm" href="/history">📅 Past Months</a>
+    {% if u.id == 1 or u.is_admin or "emolga" in ((u.email or "")|lower) %}<a class="btn-sm" style="text-align:center;padding:8px;background:#fef3c7;color:#92400e" href="/admin">🛡️ Admin</a>{% endif %}<a class="btn-sm" href="/history">📅 Past Months</a>
     <a class="btn-sm btn-blue" style="text-align:center;padding:8px" href="/export/all">📊 All Report</a>
     <a class="btn-sm" style="text-align:center;padding:8px;background:#fee2e2;color:#991b1b" href="/logout">🚪 Logout</a>
   </div>
@@ -106,7 +106,7 @@ DASH_UI = """<div class="top" style="align-items:center">
 <input name="biz" value="{{ u.biz }}" placeholder="Business Name"><input name="pay_info" value="{{ u.pay_info }}" placeholder="Where Payment Is Made">
 <input name="id_lbl" value="{{ u.id_lbl }}" placeholder="ID Label"><input name="grace_days" type="number" value="{{ u.grace_days }}" placeholder="Grace Days">
 <input name="c1_lbl" value="{{ u.c1_lbl }}" placeholder="Charge 1"><input name="c2_lbl" value="{{ u.c2_lbl }}" placeholder="Charge 2"></div>
-<input name="new_pw" type="password" placeholder="New Password (Leave blank to keep)" style="margin-top:8px">
+<div style="position:relative;display:flex;align-items:center"><input name="new_pw" type="password" placeholder="New Password (Leave blank to keep)" style="margin-top:8px"><button type="button" onclick="const i=this.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'🙈':'👁️';" style="position:absolute;right:10px;background:none;border:none;cursor:pointer;font-size:16px;padding:0;line-height:1" title="Show/Hide Password">👁️</button></div>
 <button class="btn-sm" style="width:100%;margin-top:8px;padding:9px">Save Changes</button></form>
 <form method="post" action="/reset-month"><button class="btn-sm" style="width:100%;margin-top:6px;padding:9px;background:#fef3c7;color:#92400e">Archive & Roll Over to Next Month</button></form></details>
 </div>
@@ -263,12 +263,12 @@ REG_UI = """<div class="panel"><h2>Create Business Account</h2><form method="pos
 <p><select name="niche" required><option value="" disabled selected>-- Select Business Niche --</option>{opts}</select></p>
 <p><input name="pay_info" placeholder="Where Payment Is Made (e.g. Paybill: 60400800)"></p>
 <p><input type="email" name="email" placeholder="Email Address" required></p>
-<p><input type="password" name="pw" minlength="6" placeholder="Password" required></p>
+<p><div style="position:relative;display:flex;align-items:center"><input type="password" name="pw" minlength="6" placeholder="Password" required><button type="button" onclick="const i=this.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'🙈':'👁️';" style="position:absolute;right:10px;background:none;border:none;cursor:pointer;font-size:16px;padding:0;line-height:1" title="Show/Hide Password">👁️</button></div></p>
 <button class="btn-dark">Create Account</button></form><p><a href="/login">Already have an account? Sign in</a></p></div>"""
 
 LOG_UI = """<div class="panel"><h2>Sign In</h2><form method="post">
 <p><input type="email" name="email" placeholder="Email" required></p>
-<p><input type="password" name="pw" placeholder="Password" required></p>
+<p><div style="position:relative;display:flex;align-items:center"><input type="password" name="pw" placeholder="Password" required><button type="button" onclick="const i=this.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'🙈':'👁️';" style="position:absolute;right:10px;background:none;border:none;cursor:pointer;font-size:16px;padding:0;line-height:1" title="Show/Hide Password">👁️</button></div></p>
 <button class="btn-dark">Log In</button></form><p><a href="/register">Create Business Account</a></p></div>"""
 
 DASH_UI = """<div class="top" style="align-items:center">
@@ -289,7 +289,7 @@ DASH_UI = """<div class="top" style="align-items:center">
   </div>
   <div id="menu-pro-slot"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px">
-    {% if u.id == 1 or u.is_admin or "emolga" in ((u.email or "")|lower) %}<a class="btn-sm" style="text-align:center;padding:8px;background:#fef3c7;color:#92400e" href="/admin">🛡️ Admin</a>{% endif %}<a class="btn-sm" style="text-align:center;padding:8px;background:#e0f2fe;color:#0369a1;font-weight:700" href="/meters">💧 Meters</a><a class="btn-sm" style="text-align:center;padding:8px" href="/history">📅 Past Months</a>
+    {% if u.id == 1 or u.is_admin or "emolga" in ((u.email or "")|lower) %}<a class="btn-sm" style="text-align:center;padding:8px;background:#fef3c7;color:#92400e" href="/admin">🛡️ Admin</a>{% endif %}<a class="btn-sm" style="text-align:center;padding:8px" href="/history">📅 Past Months</a>
     <a class="btn-sm btn-blue" style="text-align:center;padding:8px" href="/export/all">📊 All Report</a>
     <a class="btn-sm" style="text-align:center;padding:8px;background:#fee2e2;color:#991b1b" href="/logout">🚪 Logout</a>
   </div>
@@ -305,7 +305,7 @@ DASH_UI = """<div class="top" style="align-items:center">
 <input name="biz" value="{{ u.biz }}" placeholder="Business Name"><input name="pay_info" value="{{ u.pay_info }}" placeholder="Where Payment Is Made">
 <input name="id_lbl" value="{{ u.id_lbl }}" placeholder="ID Label"><input name="grace_days" type="number" value="{{ u.grace_days }}" placeholder="Grace Days">
 <input name="c1_lbl" value="{{ u.c1_lbl }}" placeholder="Charge 1"><input name="c2_lbl" value="{{ u.c2_lbl }}" placeholder="Charge 2"></div>
-<input name="new_pw" type="password" placeholder="New Password (Leave blank to keep)" style="margin-top:8px">
+<div style="position:relative;display:flex;align-items:center"><input name="new_pw" type="password" placeholder="New Password (Leave blank to keep)" style="margin-top:8px"><button type="button" onclick="const i=this.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'🙈':'👁️';" style="position:absolute;right:10px;background:none;border:none;cursor:pointer;font-size:16px;padding:0;line-height:1" title="Show/Hide Password">👁️</button></div>
 <button class="btn-sm" style="width:100%;margin-top:8px;padding:9px">Save Changes</button></form>
 <form method="post" action="/reset-month"><button class="btn-sm" style="width:100%;margin-top:6px;padding:9px;background:#fef3c7;color:#92400e">Archive & Roll Over to Next Month</button></form></details>
 </div>
